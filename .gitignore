@@ -1,0 +1,3 @@
+# local zip of site/ for drag-and-drop uploads
+*.zip
+.DS_Store

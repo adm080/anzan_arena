@@ -1,0 +1,65 @@
+# Anzan Arena
+
+Mental arithmetic practice in contest formats: flash anzan, listening and visual anzan,
+and the Mental Calculation World Cup and Memoriad events. Start with `PLAN.md`: it is the
+project log (versions and their links, decisions, rules, next steps).
+
+## Run locally
+
+It is a static site with no build step. Everything that goes on the web is in `site/`.
+ES modules need a web server, so serve that folder:
+
+```bash
+cd site && python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Deploy (Cloudflare Pages, from GitHub)
+
+Repository: https://github.com/adm080/anzan_arena. Only `site/` is published; `PLAN.md` and
+this README stay out of it, because the plan holds private business notes.
+
+1. Sign in at dash.cloudflare.com (a free account is enough).
+2. Workers & Pages → Create application → Pages → Import an existing Git repository.
+3. Connect GitHub, pick `adm080/anzan_arena`, then set:
+   - Production branch: `main`
+   - Framework preset: None
+   - Build command: leave empty
+   - Build output directory: `site`
+4. Save and Deploy. The site goes live at `https://<project-name>.pages.dev`.
+5. Domain: Domain Registration → Register domains → buy the name (Cloudflare charges cost
+   price, about $10–11 a year for .com). Then in the Pages project: Custom domains → Set up
+   a domain → enter it. Cloudflare adds the DNS record and HTTPS by itself.
+6. Once the domain is live, change `og:image` in `site/index.html` to the full address
+   (`https://<domain>/og-image.png`) so link previews show the picture on every platform.
+7. Optional: Pages project → Metrics → Web Analytics → enable (free, no cookies).
+
+After that, every push to `main` updates the live site, and every other branch gets its own
+preview address. Tag each shipped version (`git tag v8 && git push origin v8`).
+
+Without Git: zip the contents of `site/` and use Pages → "Upload assets" instead
+(a drag-and-drop project cannot be switched to Git later).
+
+Extra files added for the web in `site/`: `favicon.svg`, `apple-touch-icon.png`,
+`og-image.png` (link preview), `robots.txt`, `_headers` (basic security headers for
+Cloudflare Pages).
+
+## Layout
+
+- `site/index.html`: page shell (a full HTML document; the artifact copy has no wrapper)
+- `site/css/style.css`: all styles; colour and font tokens at the top
+- `site/js/main.js`: routing, home page, event pages, live previews, Customize controls, results chart, day streak
+- `site/js/disciplines.js`: every event's rules text, presets, settings and scoring
+- `site/js/worldcup.js`: World Cup mode (round order, 2024 medal scores, break and final screens)
+- `site/js/anzan.js`: flash and listening runs (frame-timed display, speech)
+- `site/js/sheet.js`: timed written tasks (World Cup events, visual anzan)
+- `site/js/rapid.js`: one-question-at-a-time rounds (calendar, sprint)
+- `site/js/audio.js`: synthesised pick, wood block and beep sounds
+- `site/js/stage.js`: full-screen play layer and countdown
+- `site/js/fx.js`: streak effects (flame badge, sparks, number roll)
+- `site/js/icons.js`: inline SVG icons
+- `site/js/i18n.js`: language switch, `t()` translation, plurals, dates
+- `site/js/lang-ru.js`: Russian text (keys are the English strings)
+- `site/js/storage.js`: settings, results and the day streak in localStorage
+- `site/js/util.js`: random numbers, BigInt maths, formatting
