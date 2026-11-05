@@ -20,7 +20,7 @@ The **latest** link always shows the newest version. Each version also has a
 | v7 | 5 Nov 2026 | Flash Anzan defaults: 1 digit, 10 numbers, 0.8 s, series of 5. Multiplication and Exact division get a Layout setting (one above another, the default as on the World Cup sheet, or one row). Lines under the numbers on the World Cup cards (and in tasks) are blue like the root sign. Light mode on a first visit. | https://claude.ai/artifact/UWZWqFFMdMUFQXb4WNYnNM |
 
 Latest artifact: https://claude.ai/artifact/7brWJvFZJDuaQ7FNvppPKd
-Live website: https://anzan-arena.munash2006.workers.dev (from https://github.com/adm080/anzan_arena)
+Live website: https://anzanarena.com (from https://github.com/adm080/anzan_arena)
 
 ## How to pick this up in a new session
 
@@ -70,7 +70,8 @@ Live website: https://anzan-arena.munash2006.workers.dev (from https://github.co
     static assets from `site/` via `wrangler.jsonc`; every push to `main` redeploys).
     **Domain:** anzanarena.com registered 5 Nov 2026 at Cloudflare Registrar (renews 5 Nov 2027,
     owner details redacted in WHOIS). Link-preview tags and canonical link point to it.
-    **Not done yet:** attach anzanarena.com to the Worker, then set `workers_dev: false`; v7 release tag on GitHub.
+    anzanarena.com is attached to the Worker (live 5 Nov 2026); the workers.dev address is switched off
+    (`workers_dev: false`). **Not done yet:** www.anzanarena.com → anzanarena.com redirect; v7 release tag on GitHub.
 
 ## Events
 

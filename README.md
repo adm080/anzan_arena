@@ -24,7 +24,8 @@ publish only `site/` as static files; `PLAN.md` and this README stay private.
 2. Workers & Pages → Create application → Import a repository → pick `adm080/anzan_arena`.
 3. Keep the defaults: project name `anzan-arena` (must match `name` in `wrangler.jsonc`),
    build command empty, deploy command `npx wrangler deploy`, path `/`.
-4. Deploy. The site goes live at `https://anzan-arena.<your-subdomain>.workers.dev`.
+4. Deploy. The live site is https://anzanarena.com (attached under the Worker's Settings →
+   Domains & Routes). `wrangler.jsonc` turns the workers.dev address off.
 5. Domain: Domain Registration → Register domains → buy the name (Cloudflare charges cost
    price, about $10–11 a year for .com). Then in the Worker: Settings → Domains & Routes →
    Add → Custom domain → enter it. Cloudflare adds the DNS record and HTTPS by itself.
