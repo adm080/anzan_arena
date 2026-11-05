@@ -60,6 +60,11 @@ Then look at the changed pages yourself, in light and dark mode and at phone wid
    and `site/js/*.js` as files. Freeze a copy per version and put its link in PLAN.md.
 5. Push to `main` only when the owner wants it live. Tags and releases (`v8`, …) are made by the
    owner on GitHub; cloud sessions cannot push tags.
+6. To put a reviewed branch live, merge it with `git merge --no-ff` so `main` gets a new commit:
+   Cloudflare did not build a commit it had already built for the review branch (v8, 5 Nov).
+   Then check that a "Workers Builds" run appears on the new commit
+   (`https://api.github.com/repos/adm080/anzan_arena/commits/<sha>/check-runs`) and that the
+   live site changed. If no build starts, push an empty commit to `main` to trigger one.
 
 ## Owner feedback
 
