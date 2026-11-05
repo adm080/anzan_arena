@@ -19,7 +19,8 @@ The **latest** link always shows the newest version. Each version also has a
 | v6 (test) | 5 Nov 2026 | From comments on v5: test version where Flash Anzan uses graph-paper grid lines like the World Cup cards (card picture, home hero, preview, full-screen run; new Colour "Grid", the default for now). Square-root sign redrawn so the tick joins the bar over the number. | https://claude.ai/artifact/3R1Z97X7Nf1EB4fcfznWkP |
 | v7 | 5 Nov 2026 | Flash Anzan defaults: 1 digit, 10 numbers, 0.8 s, series of 5. Multiplication and Exact division get a Layout setting (one above another, the default as on the World Cup sheet, or one row). Lines under the numbers on the World Cup cards (and in tasks) are blue like the root sign. Light mode on a first visit. | https://claude.ai/artifact/UWZWqFFMdMUFQXb4WNYnNM |
 
-Latest: https://claude.ai/artifact/7brWJvFZJDuaQ7FNvppPKd
+Latest artifact: https://claude.ai/artifact/7brWJvFZJDuaQ7FNvppPKd
+Live website: https://anzan-arena.munash2006.workers.dev (from https://github.com/adm080/anzan_arena)
 
 ## How to pick this up in a new session
 
@@ -65,7 +66,9 @@ Latest: https://claude.ai/artifact/7brWJvFZJDuaQ7FNvppPKd
     No console errors. Domain check on 5 Nov: `anzanarena.com` and `anzanarena.app` were unregistered.
     Pushed to GitHub (adm080/anzan_arena, branch main). The v7 tag is made on GitHub
     (Releases → Draft a new release); Claude cloud sessions cannot push tags. Deploy steps are in README.md.
-    **Not done yet:** Cloudflare Pages project linked to the repo, domain purchase.
+    **Live on 5 Nov 2026** at https://anzan-arena.munash2006.workers.dev (Cloudflare Workers,
+    static assets from `site/` via `wrangler.jsonc`; every push to `main` redeploys).
+    **Not done yet:** domain purchase and custom domain, v7 release tag on GitHub.
 
 ## Events
 
