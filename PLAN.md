@@ -68,7 +68,9 @@ Live website: https://anzan-arena.munash2006.workers.dev (from https://github.co
     (Releases → Draft a new release); Claude cloud sessions cannot push tags. Deploy steps are in README.md.
     **Live on 5 Nov 2026** at https://anzan-arena.munash2006.workers.dev (Cloudflare Workers,
     static assets from `site/` via `wrangler.jsonc`; every push to `main` redeploys).
-    **Not done yet:** domain purchase and custom domain, v7 release tag on GitHub.
+    **Domain:** anzanarena.com registered 5 Nov 2026 at Cloudflare Registrar (renews 5 Nov 2027,
+    owner details redacted in WHOIS). Link-preview tags and canonical link point to it.
+    **Not done yet:** attach anzanarena.com to the Worker, then set `workers_dev: false`; v7 release tag on GitHub.
 
 ## Events
 

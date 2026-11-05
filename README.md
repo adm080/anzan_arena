@@ -28,8 +28,8 @@ publish only `site/` as static files; `PLAN.md` and this README stay private.
 5. Domain: Domain Registration → Register domains → buy the name (Cloudflare charges cost
    price, about $10–11 a year for .com). Then in the Worker: Settings → Domains & Routes →
    Add → Custom domain → enter it. Cloudflare adds the DNS record and HTTPS by itself.
-6. Once the domain is live, change `og:image` in `site/index.html` to the full address
-   (`https://<domain>/og-image.png`) so link previews show the picture on every platform.
+6. `site/index.html` names the domain in `og:image`, `og:url` and the canonical link
+   (`https://anzanarena.com/`); change all three if the domain ever changes.
 7. Optional: Web Analytics in the Cloudflare dashboard (free, no cookies).
 
 After that, every push to `main` updates the live site, and every other branch gets its own
