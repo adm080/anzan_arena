@@ -42,11 +42,34 @@ Extra files added for the web in `site/`: `favicon.svg`, `apple-touch-icon.png`,
 `og-image.png` (link preview), `robots.txt`, `_headers` (basic security headers,
 read by Cloudflare).
 
+## Checks
+
+```bash
+node tools/check-i18n.mjs   # every visible string has a Russian translation
+node tests/logic.mjs        # World Cup rulebook examples, square-root tolerance, number generator
+node tests/smoke.cjs        # serves site/ and plays every feature in Chromium
+```
+
+`tests/smoke.cjs` needs Playwright with Chromium (preinstalled in Claude cloud sessions;
+elsewhere `npm i -D playwright && npx playwright install chromium`). Add a folder name to test
+an older version, e.g. `node tests/smoke.cjs archive/v6` (older versions fail newer checks).
+
+## Earlier versions
+
+`archive/v1` … `archive/v6` hold the complete code of every earlier version, with a table of
+what changed and how to view or restore one in `archive/README.md`.
+
+## Artifact preview
+
+`node tools/make-artifact.mjs` writes `.artifact/index.html`, the page without its
+`<html>`/`<head>`/`<body>` wrapper, for publishing a preview as a claude.ai artifact (with
+`site/css` and `site/js` as files).
+
 ## Layout
 
 - `site/index.html`: page shell (a full HTML document; the artifact copy has no wrapper)
 - `site/css/style.css`: all styles; colour and font tokens at the top
-- `site/js/main.js`: routing, home page, event pages, live previews, Customize controls, results chart, day streak
+- `site/js/main.js`: top bar (streak, language, theme, sound), home page, event pages, live previews, controls, results chart, one-time settings migrations
 - `site/js/disciplines.js`: every event's rules text, presets, settings and scoring
 - `site/js/worldcup.js`: World Cup mode (round order, 2024 medal scores, break and final screens)
 - `site/js/anzan.js`: flash and listening runs (frame-timed display, speech)
@@ -58,5 +81,9 @@ read by Cloudflare).
 - `site/js/icons.js`: inline SVG icons
 - `site/js/i18n.js`: language switch, `t()` translation, plurals, dates
 - `site/js/lang-ru.js`: Russian text (keys are the English strings)
-- `site/js/storage.js`: settings, results and the day streak in localStorage
+- `site/js/storage.js`: settings, results and the answer streak in localStorage
 - `site/js/util.js`: random numbers, BigInt maths, formatting
+- `archive/`: earlier versions (not published)
+- `tests/`: `logic.mjs` and `smoke.cjs` (not published)
+- `tools/`: `check-i18n.mjs`, `make-artifact.mjs` (not published)
+- `CLAUDE.md`: standing rules and checklist for Claude sessions

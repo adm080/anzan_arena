@@ -1,3 +1,8 @@
 # local zip of site/ for drag-and-drop uploads
 *.zip
 .DS_Store
+
+# artifact preview build (node tools/make-artifact.mjs)
+.artifact/
+# smoke-test screenshots
+tests/screenshots/

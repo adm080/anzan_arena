@@ -32,8 +32,12 @@ Live website: https://anzan-arena.munash2006.workers.dev (from https://github.co
   (the artifact host adds one). The web copy in `site/index.html` is already a full document
   (see decision 14); when you carry over changes from an artifact, edit the body there.
 - Run locally: `python3 -m http.server 8000` in the folder, open http://localhost:8000.
-- Code: https://github.com/adm080/anzan_arena (private, connected 5 Nov 2026). Versions
-  from v7 on are GitHub releases (tags v7, v8, ...); v1–v6 exist only as the frozen artifact links above.
+- Code: https://github.com/adm080/anzan_arena (private, connected 5 Nov 2026). The live site
+  is `site/`; every earlier version's code is in `archive/v1` … `archive/v6` (see
+  `archive/README.md`). Release tags (v7, v8, …) are made by the owner on GitHub.
+- `CLAUDE.md` holds the owner's standing rules and the shipping checklist; run
+  `node tools/check-i18n.mjs`, `node tests/logic.mjs` and `node tests/smoke.cjs` before
+  calling a change done.
 
 ## Decisions and feedback, in order
 
@@ -69,6 +73,15 @@ Live website: https://anzan-arena.munash2006.workers.dev (from https://github.co
     **Live on 5 Nov 2026** at https://anzan-arena.munash2006.workers.dev (Cloudflare Workers,
     static assets from `site/` via `wrangler.jsonc`; every push to `main` redeploys).
     **Not done yet:** domain purchase and custom domain, v7 release tag on GitHub.
+15. **5 Nov: everything saved in GitHub.** Added to the repo: `archive/v1` … `archive/v6` (the
+    complete code of every earlier version, previously only in frozen artifacts and a temporary
+    session folder), `tests/logic.mjs` (rulebook examples, square-root tolerance, number
+    generator) and `tests/smoke.cjs` (serves `site/` and plays every feature in Chromium: flash
+    streak, World Cup scoring, calendar scoring, sprint, World Cup mode = 32.47 for one right
+    answer per round, theme, Russian, phone width), `tools/check-i18n.mjs` (every string has
+    Russian), `tools/make-artifact.mjs` (artifact preview build), and `CLAUDE.md` (standing rules
+    and checklist for future sessions). All checks pass on v7. Pushed on branch
+    `claude/save-history-and-tests`; `site/` is unchanged, so the live site is the same.
 
 ## Events
 

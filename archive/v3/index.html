@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anzan Arena</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Practise flash anzan, listening anzan and the Mental Calculation World Cup events, with contest digit counts, timing and scoring.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@500;700&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Noto+Serif:wght@700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in wrap">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 34 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="1" y="1" width="32" height="24" rx="3"/>
+        <path d="M1 9.5h32" stroke-width="2.4"/>
+        <path d="M9 1v24M17 1v24M25 1v24" stroke-width="1"/>
+        <g fill="currentColor" stroke="none">
+          <path d="M5 6.6 9 4.6l4 2-4 2z"/>
+          <path d="M13 12.8l4-2 4 2-4 2z"/>
+          <path d="M13 17l4-2 4 2-4 2z"/>
+          <path d="M21 6.6l4-2 4 2-4 2z"/>
+          <path d="M21 12.8l4-2 4 2-4 2z"/>
+          <path d="M5 21.2l4-2 4 2-4 2z"/>
+        </g>
+      </svg>
+      <span>Anzan Arena</span>
+    </a>
+    <div class="top-right">
+      <p class="day-streak is-cold" id="day-streak"><span class="day-flame"></span><span class="day-num roll mono">0</span><span class="sr-only">0-day streak</span></p>
+      <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="true" aria-label="Sound on"></button>
+    </div>
+  </div>
+</header>
+<main id="app"></main>
+<div class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-label="Training run"></div>
+<noscript><p class="wrap">Anzan Arena needs JavaScript to run the timers and flash the numbers.</p></noscript>
+</body>
+</html>
