@@ -36,7 +36,8 @@ this README stay out of it, because the plan holds private business notes.
 7. Optional: Pages project → Metrics → Web Analytics → enable (free, no cookies).
 
 After that, every push to `main` updates the live site, and every other branch gets its own
-preview address. Tag each shipped version (`git tag v8 && git push origin v8`).
+preview address. Mark each shipped version as a GitHub release: Releases → Draft a new
+release → new tag `v8` on `main`.
 
 Without Git: zip the contents of `site/` and use Pages → "Upload assets" instead
 (a drag-and-drop project cannot be switched to Git later).

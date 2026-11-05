@@ -32,7 +32,7 @@ Latest: https://claude.ai/artifact/7brWJvFZJDuaQ7FNvppPKd
   (see decision 14); when you carry over changes from an artifact, edit the body there.
 - Run locally: `python3 -m http.server 8000` in the folder, open http://localhost:8000.
 - Code: https://github.com/adm080/anzan_arena (private, connected 5 Nov 2026). Versions
-  from v7 on are git tags; v1–v6 exist only as the frozen artifact links above.
+  from v7 on are GitHub releases (tags v7, v8, ...); v1–v6 exist only as the frozen artifact links above.
 
 ## Decisions and feedback, in order
 
@@ -63,7 +63,8 @@ Latest: https://claude.ai/artifact/7brWJvFZJDuaQ7FNvppPKd
     and `_headers`. Tested in Chromium: all 9 events and World Cup mode load, a flash run
     works start to finish, light/dark and Russian work, and nothing scrolls sideways at phone width.
     No console errors. Domain check on 5 Nov: `anzanarena.com` and `anzanarena.app` were unregistered.
-    Pushed to GitHub (adm080/anzan_arena, tag v7). Deploy steps are in README.md.
+    Pushed to GitHub (adm080/anzan_arena, branch main). The v7 tag is made on GitHub
+    (Releases → Draft a new release); Claude cloud sessions cannot push tags. Deploy steps are in README.md.
     **Not done yet:** Cloudflare Pages project linked to the repo, domain purchase.
 
 ## Events
