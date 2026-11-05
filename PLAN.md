@@ -113,6 +113,12 @@ Live website: https://anzanarena.com (from https://github.com/adm080/anzan_arena
     Cloudflare Email Routing set up by the owner (forwarding to the owner's own inbox). The privacy
     policy says "we may use" Cloudflare Web Analytics, and must be updated before any ads appear.
     Next for search: Russian pages (`/ru/…`) with their own addresses, submit the sitemap.
+    **Live on 5 Nov 2026** (owner: "go live"). Cloudflare skipped the first push because it had built
+    the same commit for the review branch; a new commit fixed it (CLAUDE.md, shipping step 6). All
+    13 addresses, 404, sitemap, redirects (www, http, `.html`, trailing slash) and old #links checked
+    on the live site. **Open on 5 Nov:** Email Routing for hello@anzanarena.com (no MX record yet);
+    Google Search Console verification is in DNS, so submit `https://anzanarena.com/sitemap.xml`
+    there; release tags v7 and v8 on GitHub.
 ## Events
 
 | Event | Source | Format used |
