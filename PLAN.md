@@ -32,8 +32,12 @@ Live website: https://anzanarena.com (from https://github.com/adm080/anzan_arena
   (the artifact host adds one). The web copy in `site/index.html` is already a full document
   (see decision 14); when you carry over changes from an artifact, edit the body there.
 - Run locally: `python3 -m http.server 8000` in the folder, open http://localhost:8000.
-- Code: https://github.com/adm080/anzan_arena (private, connected 5 Nov 2026). Versions
-  from v7 on are GitHub releases (tags v7, v8, ...); v1–v6 exist only as the frozen artifact links above.
+- Code: https://github.com/adm080/anzan_arena (private, connected 5 Nov 2026). The live site
+  is `site/`; every earlier version's code is in `archive/v1` … `archive/v6` (see
+  `archive/README.md`). Release tags (v7, v8, …) are made by the owner on GitHub.
+- `CLAUDE.md` holds the owner's standing rules and the shipping checklist; run
+  `node tools/check-i18n.mjs`, `node tests/logic.mjs` and `node tests/smoke.cjs` before
+  calling a change done.
 
 ## Decisions and feedback, in order
 
@@ -71,7 +75,18 @@ Live website: https://anzanarena.com (from https://github.com/adm080/anzan_arena
     **Domain:** anzanarena.com registered 5 Nov 2026 at Cloudflare Registrar (renews 5 Nov 2027,
     owner details redacted in WHOIS). Link-preview tags and canonical link point to it.
     anzanarena.com is attached to the Worker (live 5 Nov 2026); the workers.dev address is switched off
-    (`workers_dev: false`). **Not done yet:** www.anzanarena.com → anzanarena.com redirect; v7 release tag on GitHub.
+    (`workers_dev: false`); www.anzanarena.com redirects to anzanarena.com (DNS `www` AAAA 100::
+    proxied + the "Redirect from WWW to root" rule) and "Always Use HTTPS" is on.
+    **Not done yet:** v7 release tag on GitHub.
+15. **5 Nov: everything saved in GitHub.** Added to the repo: `archive/v1` … `archive/v6` (the
+    complete code of every earlier version, previously only in frozen artifacts and a temporary
+    session folder), `tests/logic.mjs` (rulebook examples, square-root tolerance, number
+    generator) and `tests/smoke.cjs` (serves `site/` and plays every feature in Chromium: flash
+    streak, World Cup scoring, calendar scoring, sprint, World Cup mode = 32.47 for one right
+    answer per round, theme, Russian, phone width), `tools/check-i18n.mjs` (every string has
+    Russian), `tools/make-artifact.mjs` (artifact preview build), and `CLAUDE.md` (standing rules
+    and checklist for future sessions). All checks pass on v7. Made on branch
+    `claude/save-history-and-tests` and merged into `main` on 5 Nov; `site/` is unchanged by it.
 
 ## Events
 
