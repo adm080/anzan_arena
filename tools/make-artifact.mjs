@@ -12,6 +12,9 @@ for (const re of [/<!doctype html>\s*/i, /<html[^>]*>\s*/i, /<\/html>\s*/i, /<he
   /<meta charset="utf-8">\s*/i, /<meta name="viewport"[^>]*>\s*/i]) out = out.replace(re, '');
 // The artifact names itself from the first <title>; keep it short there.
 out = out.replace(/<title>[^<]*<\/title>/, '<title>Anzan Arena</title>');
+// The preview is one page with no per-address files, so pages use #flash-anzan addresses there.
+out = out.replace('<script type="module" src="js/main.js"></script>', '<script>window.HASH_ROUTES = true;</script>\n<script type="module" src="js/main.js"></script>');
+if (!out.includes('window.HASH_ROUTES')) throw new Error('site/index.html: main.js script tag not found');
 if (!out.includes('claude:viewport-fit-sides')) out = out.replace('</title>', '</title>\n<meta name="claude:viewport-fit-sides" content="cover">');
 fs.mkdirSync(new URL('../.artifact/', import.meta.url), { recursive: true });
 fs.writeFileSync(new URL('../.artifact/index.html', import.meta.url), out);

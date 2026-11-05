@@ -4,7 +4,10 @@
   "name": "anzan-arena",
   "compatibility_date": "2026-10-01",
   "assets": {
-    "directory": "./site"
+    "directory": "./site",
+    // Unknown addresses get site/404.html with status 404. Pages are site/<slug>.html,
+    // served without ".html" (anzanarena.com/flash-anzan); see tools/build-pages.mjs.
+    "not_found_handling": "404-page"
   },
   // The site is served at anzanarena.com (custom domain attached in the dashboard).
   // No *.workers.dev address, so search engines see one copy of the site.

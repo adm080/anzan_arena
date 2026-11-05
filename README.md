@@ -6,14 +6,32 @@ project log (versions and their links, decisions, rules, next steps).
 
 ## Run locally
 
-It is a static site with no build step. Everything that goes on the web is in `site/`.
-ES modules need a web server, so serve that folder:
+It is a static site: everything that goes on the web is in `site/`, and Cloudflare runs no
+build. Serve it with the small server in `tools/`, which answers like Cloudflare does
+(`/flash-anzan` from `site/flash-anzan.html`, unknown addresses with `site/404.html`):
 
 ```bash
-cd site && python3 -m http.server 8000
+node tools/serve.mjs
 ```
 
 Then open http://localhost:8000.
+
+## Pages and addresses (v8)
+
+Every page has its own address (`/flash-anzan`, `/trading-interview`, `/about`, `/privacy`, …)
+so search engines can list each one. `site/js/pages.js` holds them all: the address, the search
+title and description, and the short text at the bottom of the page. `tools/build-pages.mjs`
+turns that into one HTML file per page (`site/<address>.html`, with its own title, description,
+canonical link and link preview), plus `site/404.html` and `site/sitemap.xml`; it uses
+`site/index.html` as the template. After changing `pages.js` or `index.html`, run it and commit
+the files it writes:
+
+```bash
+node tools/build-pages.mjs
+```
+
+In the browser, `main.js` reads the address and draws the page; links between pages switch
+without reloading. Old links such as `anzanarena.com/#interview-sprint` move to the new address.
 
 ## Deploy (Cloudflare Workers, from GitHub)
 
@@ -29,12 +47,13 @@ publish only `site/` as static files; `PLAN.md` and this README stay private.
 5. Domain: Domain Registration → Register domains → buy the name (Cloudflare charges cost
    price, about $10–11 a year for .com). Then in the Worker: Settings → Domains & Routes →
    Add → Custom domain → enter it. Cloudflare adds the DNS record and HTTPS by itself.
-6. `site/index.html` names the domain in `og:image`, `og:url` and the canonical link
-   (`https://anzanarena.com/`); change all three if the domain ever changes.
+6. The domain is named in `SITE_URL` in `site/js/pages.js` and in `og:image` in
+   `site/index.html`, and in `site/robots.txt`; change them (and run `tools/build-pages.mjs`)
+   if the domain ever changes.
 7. Optional: Web Analytics in the Cloudflare dashboard (free, no cookies).
 
-After that, every push to `main` updates the live site, and every other branch gets its own
-preview address. Mark each shipped version as a GitHub release: Releases → Draft a new
+After that, every push to `main` updates the live site. Other branches are built but get no
+preview address (`preview_urls` is off). Mark each shipped version as a GitHub release: Releases → Draft a new
 release → new tag `v8` on `main`.
 
 Without Git: zip the contents of `site/` and drag it into a Cloudflare Pages upload instead.
@@ -46,6 +65,7 @@ read by Cloudflare).
 ## Checks
 
 ```bash
+node tools/build-pages.mjs --check   # the page files match site/js/pages.js and index.html
 node tools/check-i18n.mjs   # every visible string has a Russian translation
 node tests/logic.mjs        # World Cup rulebook examples, square-root tolerance, number generator
 node tests/smoke.cjs        # serves site/ and plays every feature in Chromium
@@ -57,20 +77,23 @@ an older version, e.g. `node tests/smoke.cjs archive/v6` (older versions fail ne
 
 ## Earlier versions
 
-`archive/v1` … `archive/v6` hold the complete code of every earlier version, with a table of
+`archive/v1` … `archive/v7` hold the complete code of every earlier version, with a table of
 what changed and how to view or restore one in `archive/README.md`.
 
 ## Artifact preview
 
 `node tools/make-artifact.mjs` writes `.artifact/index.html`, the page without its
 `<html>`/`<head>`/`<body>` wrapper, for publishing a preview as a claude.ai artifact (with
-`site/css` and `site/js` as files).
+`site/css` and `site/js` as files). The preview has no per-page files, so it sets
+`window.HASH_ROUTES` and its pages use `#flash-anzan` addresses instead.
 
 ## Layout
 
-- `site/index.html`: page shell (a full HTML document; the artifact copy has no wrapper)
+- `site/index.html`: page shell and template for every page (a full HTML document; the artifact copy has no wrapper)
+- `site/<address>.html`, `site/404.html`, `site/sitemap.xml`: written by `tools/build-pages.mjs`; don't edit by hand
+- `site/js/pages.js`: every address with its search title, description and page text (About, Privacy included)
 - `site/css/style.css`: all styles; colour and font tokens at the top
-- `site/js/main.js`: top bar (streak, language, theme, sound), home page, event pages, live previews, controls, results chart, one-time settings migrations
+- `site/js/main.js`: addresses and routing, top bar (streak, language, theme, sound), home page, event pages, About/Privacy/not-found pages, footer, live previews, controls, results chart, one-time settings migrations
 - `site/js/disciplines.js`: every event's rules text, presets, settings and scoring
 - `site/js/worldcup.js`: World Cup mode (round order, 2024 medal scores, break and final screens)
 - `site/js/anzan.js`: flash and listening runs (frame-timed display, speech)
@@ -86,5 +109,5 @@ what changed and how to view or restore one in `archive/README.md`.
 - `site/js/util.js`: random numbers, BigInt maths, formatting
 - `archive/`: earlier versions (not published)
 - `tests/`: `logic.mjs` and `smoke.cjs` (not published)
-- `tools/`: `check-i18n.mjs`, `make-artifact.mjs` (not published)
+- `tools/`: `build-pages.mjs`, `serve.mjs`, `check-i18n.mjs`, `make-artifact.mjs` (not published)
 - `CLAUDE.md`: standing rules and checklist for Claude sessions

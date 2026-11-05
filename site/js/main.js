@@ -9,6 +9,7 @@ import { clamp, esc, when, fmtSec, fmtBig, makeSequence, randomDate } from './ut
 import { icon } from './icons.js';
 import { flame, burst, roll, replay, isMilestone } from './fx.js';
 import { t, LANGS, getLang, setLang } from './i18n.js';
+import { LINKS, SITE_URL, pageById, pageBySlug, titleOf } from './pages.js';
 
 const SITE = 'Anzan Arena';
 const app = document.getElementById('app');
@@ -98,19 +99,96 @@ window.addEventListener('anzan:streak', e => {
   syncStreak(to);
 });
 
-/* ---------- routing ---------- */
+/* ---------- addresses and routing ---------- */
+// The live site gives every page a real address (/flash-anzan), served from its own HTML file
+// (tools/build-pages.mjs) so search engines can find each page. The artifact preview has no such
+// files, so tools/make-artifact.mjs sets window.HASH_ROUTES and pages use #flash-anzan instead.
+const HASH = !!window.HASH_ROUTES;
+const href = page => (HASH ? `#${page.slug}` : `/${page.slug}`);
+const HOME = pageById('home');
+
+function currentSlug() {
+  if (HASH) return decodeURIComponent(location.hash.slice(1));
+  return decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').replace(/^index$/, '');
+}
+
+// Links from before v8 used #ids (anzanarena.com/#interview-sprint): move them to the new address.
+if (!HASH && location.hash.length > 1) {
+  const old = decodeURIComponent(location.hash.slice(1));
+  const p = pageById(old) || pageBySlug(old);
+  if (p) history.replaceState(null, '', href(p));
+}
+
+const metaDesc = document.querySelector('meta[name="description"]');
+const canonical = document.querySelector('link[rel="canonical"]');
 
 function route() {
   cleanupView?.();
   cleanupView = null;
-  const id = location.hash.slice(1);
-  const d = id === worldCup.id ? worldCup : byId(id);
+  const page = pageBySlug(currentSlug());
+  const d = page && (page.id === worldCup.id ? worldCup : byId(page.id));
   if (d) renderEvent(d);
-  else renderHome();
-  document.title = d ? `${d.name} · ${SITE}` : SITE;
+  else if (page?.kind === 'text') renderText(page);
+  else if (page) renderHome();
+  else renderMissing();
+  if (page && page.kind !== 'text') app.insertAdjacentHTML('beforeend', `<section class="about wrap">${sectionsHTML(page.sections)}</section>`);
+  document.title = page ? titleOf(page, t) : `${t('Page not found')} · ${SITE}`;
+  if (page) {
+    metaDesc?.setAttribute('content', t(page.description));
+    if (!HASH) canonical?.setAttribute('href', `${SITE_URL}/${page.slug}`);
+  }
   window.scrollTo(0, 0);
 }
-window.addEventListener('hashchange', route);
+
+if (HASH) window.addEventListener('hashchange', route);
+else {
+  // Moving between pages of the site needs no reload: swap the address and draw the new page.
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a[href]');
+    if (!a || a.target || a.hasAttribute('download')) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || !pageBySlug(url.pathname.replace(/^\/+|\/+$/g, ''))) return;
+    e.preventDefault();
+    if (url.pathname !== location.pathname) history.pushState(null, '', url.pathname);
+    route();
+  });
+  window.addEventListener('popstate', route);
+}
+
+/* ---------- text: page sections, About, Privacy, not found, footer ---------- */
+
+const LINK_HTML = Object.fromEntries(Object.entries(LINKS).map(([k, l]) => [k, `<a href="${l.href}">${esc(t(l.label))}</a>`]));
+
+function sectionsHTML(sections) {
+  return sections.map(s => `${s.h ? `<h2>${t(s.h)}</h2>` : ''}${s.p.map(p => `<p>${t(p, LINK_HTML)}</p>`).join('')}`).join('');
+}
+
+function renderText(page) {
+  app.innerHTML = `
+    <article class="prose wrap">
+      <a class="back" href="${href(HOME)}">${icon('back')}<span>${t('All events')}</span></a>
+      <h1>${t(page.title)}</h1>
+      ${page.updated ? `<p class="prose-date">${t(page.updated)}</p>` : ''}
+      ${sectionsHTML(page.sections)}
+    </article>`;
+}
+
+function renderMissing() {
+  app.innerHTML = `
+    <article class="prose wrap">
+      <h1>${t('Page not found')}</h1>
+      <p>${t('This page does not exist. It may have moved.')}</p>
+      <p><a class="btn btn-accent" href="${href(HOME)}">${icon('back')}<span>${t('All events')}</span></a></p>
+    </article>`;
+}
+
+document.querySelector('.brand').setAttribute('href', href(HOME));
+document.getElementById('site-foot').innerHTML = `
+  <div class="wrap">
+    <p>${t('Formats from the official rules of the Mental Calculation World Cup, the Japan Flash Anzan Association, UCMAS and Memoriad. Practice only: results are not official records.')}</p>
+    <p class="foot-links"><a href="${href(pageById('about'))}">${t('About')}</a><a href="${href(pageById('privacy'))}">${t('Privacy')}</a><a href="${LINKS.email.href}">${t('Contact')}</a><span>© 2026 ${SITE}</span></p>
+  </div>`;
 
 /* ---------- home ---------- */
 
@@ -124,15 +202,14 @@ function renderHome() {
           <li>${icon('trophy')} ${t('World Cup events')}</li>
           <li>${icon('stopwatch')} ${t('Interview drills')}</li>
         </ul>
-        <a class="btn btn-accent btn-big" href="#flash-anzan">${icon('play')} ${t('Start flash anzan')}</a>
+        <a class="btn btn-accent btn-big" href="${href(pageById('flash-anzan'))}">${icon('play')} ${t('Start flash anzan')}</a>
       </div>
       <div class="hero-stage" aria-hidden="true">
         <div class="hero-screen${flashColor() === 'grid' ? ' is-grid' : ''}"><span class="hero-num mono" id="demo-num">47</span><span class="pick-pulse" id="demo-pulse"></span></div>
         <div class="dots hero-dots" id="demo-dots">${'<i></i>'.repeat(30)}</div>
       </div>
     </section>
-    ${GROUPS.map(groupHTML).join('')}
-    <footer class="foot wrap"><p>${t('Formats from the official rules of the Mental Calculation World Cup, the Japan Flash Anzan Association, UCMAS and Memoriad. Practice only: results are not official records.')}</p></footer>`;
+    ${GROUPS.map(groupHTML).join('')}`;
   cleanupView = startDemo();
 }
 
@@ -159,7 +236,7 @@ function wcBannerHTML() {
   const s = store.loadSettings(worldCup.id, worldCup.defaults);
   const b = worldCup.best(store.sessions(worldCup.id), s);
   return `
-    <a class="wc-banner" href="#${worldCup.id}">
+    <a class="wc-banner" href="${href(pageById(worldCup.id))}">
       <span class="wc-banner-text">
         <span class="wc-banner-icon">${icon('trophy')}</span>
         <span class="wc-banner-name">${worldCup.name}</span>
@@ -174,7 +251,7 @@ function cardHTML(d) {
   const s = store.loadSettings(d.id, d.defaults);
   const b = d.best(store.sessions(d.id), s);
   return `
-    <a class="card" href="#${d.id}">
+    <a class="card" href="${href(pageById(d.id))}">
       <span class="thumb">${d.thumbFor ? d.thumbFor({ ...s, color: d.id === 'flash-anzan' ? flashColor() : s.color }) : d.thumb}${b ? `<span class="th-best">${icon('star')}${esc(b.value)}</span>` : ''}</span>
       <span class="card-text"><span class="card-name">${d.name}</span><span class="card-tag mono">${d.tag}</span>${d.rules ? `<span class="card-chips">${d.rules.map(([ic, txt]) => `<span>${icon(ic)}${txt}</span>`).join('')}</span>` : ''}</span>
     </a>`;
@@ -232,7 +309,7 @@ function renderEvent(d) {
   const hasAdv = advFields.length || d.presets?.length;
   app.innerHTML = `
     <div class="ev wrap">
-      <a class="back" href="#">${icon('back')}<span>${t('All events')}</span></a>
+      <a class="back" href="${href(HOME)}">${icon('back')}<span>${t('All events')}</span></a>
       <header class="ev-head">
         <div class="ev-title">
           ${d.badge ? `<p class="badge">${icon('trophy')}${d.badge}</p>` : ''}

@@ -18,6 +18,7 @@ The **latest** link always shows the newest version. Each version also has a
 | v5 | 5 Nov 2026 | Fix: the flash screens (home hero, card pictures, preview, full-screen run) were always black; they now follow light/dark mode. New Colour "Auto" (default, follows the theme) and "Paper" (light). | https://claude.ai/artifact/46JiMSuMYfHb7YwPVZE76b |
 | v6 (test) | 5 Nov 2026 | From comments on v5: test version where Flash Anzan uses graph-paper grid lines like the World Cup cards (card picture, home hero, preview, full-screen run; new Colour "Grid", the default for now). Square-root sign redrawn so the tick joins the bar over the number. | https://claude.ai/artifact/3R1Z97X7Nf1EB4fcfznWkP |
 | v7 | 5 Nov 2026 | Flash Anzan defaults: 1 digit, 10 numbers, 0.8 s, series of 5. Multiplication and Exact division get a Layout setting (one above another, the default as on the World Cup sheet, or one row). Lines under the numbers on the World Cup cards (and in tasks) are blue like the root sign. Light mode on a first visit. | https://claude.ai/artifact/UWZWqFFMdMUFQXb4WNYnNM |
+| v8 | 5 Nov 2026 | Real pages for search engines: every event, About and Privacy has its own address (anzanarena.com/flash-anzan, /trading-interview, /about, /privacy) with its own title and description, a short explanation at the bottom of each page, a site footer (About · Privacy · Contact), a not-found page and a sitemap. Old #links still work. All new text in Russian too. | FROZEN_V8 |
 
 Latest artifact: https://claude.ai/artifact/7brWJvFZJDuaQ7FNvppPKd
 Live website: https://anzanarena.com (from https://github.com/adm080/anzan_arena)
@@ -88,6 +89,30 @@ Live website: https://anzanarena.com (from https://github.com/adm080/anzan_arena
     and checklist for future sessions). All checks pass on v7. Made on branch
     `claude/save-history-and-tests` and merged into `main` on 5 Nov; `site/` is unchanged by it.
 
+16. **5 Nov: growth and money plan** (owner asked how the site becomes popular, and about ads).
+    Be found: a real address per page, Google Search Console and Bing Webmaster Tools with the
+    sitemap, Cloudflare Web Analytics. Reasons to share and return: daily challenge with a shareable
+    result (idea 4), an "80 questions in 8 minutes" mode on the interview page, player levels (idea 1).
+    Go where people are: quant/finance-career communities and university trading clubs for interview
+    candidates; abacus teachers (one teacher brings a class) and Russian-speaking mental-arithmetic
+    groups on VK and Telegram; short videos of record-pace flash runs; ask recordholders.org and the
+    World Cup organisers to list the site. Ads: **not yet**. Apply to AdSense once the pages exist
+    and visitors arrive (about 1–3 months); never on the flash screen or during a run; a full-screen
+    ad between rounds pays best; Google's consent banner for the EU/UK; later Ezoic (~10k pageviews a
+    month), then Mediavine/Raptive. A paid tier for interview candidates is likely worth more than ads.
+17. **5 Nov: v8, real pages** (owner: "ok lets do this" to the pages, privacy policy and About page).
+    `site/js/pages.js` lists every address with its search title, description and page text;
+    `tools/build-pages.mjs` writes `site/<address>.html` per page from the `index.html` template,
+    plus `404.html` and `sitemap.xml`; `main.js` routes by address (no reload between pages; old
+    `#id` links move to the new address; the artifact preview keeps `#` addresses via
+    `window.HASH_ROUTES`). Addresses: `/flash-anzan`, `/listening-anzan`, `/visual-anzan`, `/addition`,
+    `/multiplication`, `/square-roots`, `/calendar-dates`, `/exact-division`, `/trading-interview`
+    (the interview sprint, named for what people search), `/world-cup`, `/about`, `/privacy`.
+    Page texts only state rules from the sources below, 2024 winning scores from the results
+    page, and say where a setting is a practice default. Contact: hello@anzanarena.com, which needs
+    Cloudflare Email Routing set up by the owner (forwarding to the owner's own inbox). The privacy
+    policy says "we may use" Cloudflare Web Analytics, and must be updated before any ads appear.
+    Next for search: Russian pages (`/ru/…`) with their own addresses, submit the sitemap.
 ## Events
 
 | Event | Source | Format used |
@@ -191,11 +216,13 @@ sound signals at 5 minutes, 1 minute and 10 seconds left.
 2. World Cup mode extras: the 5 "surprise" rounds the real contest adds (e.g. mixed
    products, fractions), and a two-round option where the better round counts, as in
    the rulebook.
-3. Name and domain; deploy on Cloudflare Pages; self-host fonts.
+3. Self-host fonts (name, domain and hosting are done: anzanarena.com on Cloudflare Workers).
 4. Daily challenge built from the date (no server) with a shareable result card.
 5. Leaderboards on Cloudflare Workers (free tier).
 6. Teacher plan for abacus schools (class codes, homework, progress).
-7. More languages (Russian is done in v4; candidates: Kyrgyz, Kazakh, Japanese).
+7. More languages (Russian is done in v4; candidates: Kyrgyz, Kazakh, Japanese). Give each
+   language its own addresses (`/ru/flash-anzan`) so search engines list it.
+8. Interview page: an "80 questions in 8 minutes" test mode; later a paid tier (decision 16).
 
 ## Things to keep in mind
 

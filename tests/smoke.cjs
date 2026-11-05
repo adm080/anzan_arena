@@ -10,14 +10,21 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..', process.argv[2] || 'site');
 const SHOTS = path.join(__dirname, 'screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain', '.xml': 'application/xml' };
 
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
-  const file = path.join(ROOT, p);
-  if (!file.startsWith(ROOT) || !fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+  let file = path.join(ROOT, p);
+  let status = 200;
+  // As on Cloudflare: /flash-anzan is served from flash-anzan.html, unknown addresses get 404.html.
+  if (!path.extname(file) && fs.existsSync(`${file}.html`)) file += '.html';
+  if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    file = path.join(ROOT, '404.html');
+    status = 404;
+    if (!fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
+  }
+  res.writeHead(status, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
 });
 
@@ -37,6 +44,11 @@ const WATCH = `window.__seen = []; window.__k = 0;
 
 server.listen(0, '127.0.0.1', async () => {
   const BASE = `http://127.0.0.1:${server.address().port}/`;
+  // v8+ has a real address per page (site/js/pages.js); older versions in archive/ use #ids.
+  const pagesFile = path.join(ROOT, 'js', 'pages.js');
+  const { PAGES = null, SITE_URL, titleOf } = fs.existsSync(pagesFile) ? await import(require('url').pathToFileURL(pagesFile)) : {};
+  const addr = id => { const p = PAGES?.find(x => x.id === id); return p ? BASE + p.slug : `${BASE}#${id}`; };
+  const escHtml = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const browser = await chromium.launch();
   const errors = [];
   const watch = page => {
@@ -45,6 +57,7 @@ server.listen(0, '127.0.0.1', async () => {
       if (m.type() !== 'error') return;
       const url = m.location()?.url || '';
       if (/fonts\.(googleapis|gstatic)\.com/.test(url)) return; // offline fonts are not a site error
+      if (url.endsWith('/no/such/page')) return; // the 404 the not-found check asks for on purpose
       errors.push(m.text());
     });
   };
@@ -63,13 +76,13 @@ server.listen(0, '127.0.0.1', async () => {
     const ids = ['flash-anzan', 'listening-anzan', 'visual-anzan', 'mcwc-addition', 'mcwc-multiplication', 'square-roots', 'calendar-dates', 'exact-division', 'interview-sprint', 'world-cup'];
     let opened = 0;
     for (const id of ids) {
-      await page.goto(BASE + '#' + id);
+      await page.goto(addr(id));
       await page.waitForSelector('#start', { timeout: 5000 }).then(() => opened++).catch(() => {});
     }
     check('every event page opens', opened === ids.length, `${opened}/${ids.length}`);
 
     // flash anzan: owner's defaults, then two right answers and a wrong one -> streak 1, 2, ended
-    await page.goto(BASE + '#flash-anzan');
+    await page.goto(addr('flash-anzan'));
     await page.waitForSelector('.ctl-num');
     const summary = await page.textContent('#summary');
     check('flash defaults: 1 digit, 10 numbers, 0.8 s, series of 5', summary.includes('1d × 10') && summary.includes('0.80 s') && (await page.locator('.mode[data-v="series"][aria-pressed="true"]').count()) === 1, summary);
@@ -98,7 +111,7 @@ server.listen(0, '127.0.0.1', async () => {
     await page.keyboard.press('Escape');
 
     // World Cup addition: 1 right + 1 wrong = score 0 (+1 / -1 rule)
-    await page.goto(BASE + '#mcwc-addition');
+    await page.goto(addr('mcwc-addition'));
     await page.waitForSelector('.ctl-num');
     await page.fill('#c-mcwc-addition-tasks', '2');
     await page.locator('#c-mcwc-addition-tasks').blur();
@@ -115,7 +128,7 @@ server.listen(0, '127.0.0.1', async () => {
     await page.click('[data-act="settings"]');
 
     // calendar: 4 right then 1 wrong -> score 4 (counted until the 2nd mistake, 1 mistake allowed)
-    await page.goto(BASE + '#calendar-dates');
+    await page.goto(addr('calendar-dates'));
     await page.waitForSelector('#start');
     await page.click('#start');
     await page.waitForSelector('#stage .date', { timeout: 5000 });
@@ -132,7 +145,7 @@ server.listen(0, '127.0.0.1', async () => {
     await page.click('[data-act="settings"]');
 
     // interview sprint: solve 5 -> score 5
-    await page.goto(BASE + '#interview-sprint');
+    await page.goto(addr('interview-sprint'));
     await page.waitForSelector('#start');
     check('sprint: Zetamac default ranges', (await page.$$eval('.rng', els => els.map(e => e.value).join(','))) === '2,100,2,100,2,12,2,100');
     await page.click('#start');
@@ -149,7 +162,7 @@ server.listen(0, '127.0.0.1', async () => {
     await page.click('[data-act="settings"]');
 
     // World Cup mode, short: one right answer in each round -> 32.47 points
-    await page.goto(BASE + '#world-cup');
+    await page.goto(addr('world-cup'));
     await page.waitForSelector('.ctl-seg');
     await page.click('.ctl-seg .seg-btn[data-v="short"]');
     await page.click('#start');
@@ -185,6 +198,42 @@ server.listen(0, '127.0.0.1', async () => {
     await page.screenshot({ path: path.join(SHOTS, 'world-cup-final.png'), fullPage: true });
     await page.click('[data-act="back"]');
 
+    // v8: real addresses, page text, About, Privacy, footer, not-found page, old #links
+    if (PAGES) {
+      let own = 0;
+      for (const p of PAGES) {
+        const r = await page.request.get(BASE + p.slug);
+        const raw = await r.text();
+        if (r.status() === 200 && raw.includes(`<title>${escHtml(titleOf(p))}</title>`) && raw.includes(`<link rel="canonical" href="${SITE_URL}/${p.slug}">`)) own++;
+      }
+      check('every address has its own page file (title, canonical link)', own === PAGES.length, `${own}/${PAGES.length}`);
+      const sitemap = await (await page.request.get(`${BASE}sitemap.xml`)).text();
+      check('sitemap lists every page', PAGES.every(p => sitemap.includes(`<loc>${SITE_URL}/${p.slug}</loc>`)));
+      check('unknown address answers 404', (await page.request.get(`${BASE}no/such/page`)).status() === 404);
+      await page.goto(`${BASE}no/such/page`, { waitUntil: 'networkidle' });
+      check('unknown address shows a styled "Page not found"', (await page.textContent('h1')).includes('Page not found') && (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(238, 241, 243)');
+      await page.goto(`${BASE}#interview-sprint`, { waitUntil: 'networkidle' });
+      check('old #links move to the new address', new URL(page.url()).pathname === '/trading-interview' && (await page.locator('#start').count()) === 1, new URL(page.url()).pathname);
+      await page.goto(BASE, { waitUntil: 'networkidle' });
+      await page.evaluate(() => { window.__noReload = true; });
+      await page.click('a.card[href="/flash-anzan"]');
+      await page.waitForSelector('#start');
+      check('a card opens /flash-anzan without reloading, with its own title', new URL(page.url()).pathname === '/flash-anzan' && (await page.evaluate(() => window.__noReload === true && document.title.startsWith('Flash Anzan online'))));
+      check('event page ends with its short explanation', (await page.locator('.about h2').first().textContent()) === 'How it works');
+      await page.goBack();
+      await page.waitForSelector('.card');
+      check('Back button returns home', new URL(page.url()).pathname === '/');
+      await page.click('.foot-links a[href="/about"]');
+      await page.waitForSelector('.prose h1');
+      check('About page, with the contact address', (await page.textContent('.prose h1')) === 'About Anzan Arena' && (await page.locator('.prose a[href="mailto:hello@anzanarena.com"]').count()) === 1);
+      await page.click('.foot-links a[href="/privacy"]');
+      await page.waitForSelector('.prose h1');
+      check('Privacy page', (await page.textContent('.prose h1')) === 'Privacy policy' && (await page.locator('.prose h2').count()) === 7);
+      await page.screenshot({ path: path.join(SHOTS, 'privacy.png'), fullPage: true });
+      await page.goto(addr('flash-anzan'), { waitUntil: 'networkidle' });
+      await page.screenshot({ path: path.join(SHOTS, 'flash-page.png'), fullPage: true });
+    }
+
     // theme toggle is remembered
     await page.goto(BASE);
     await page.click('#theme-toggle');
@@ -200,6 +249,13 @@ server.listen(0, '127.0.0.1', async () => {
     const left = ['Start', 'Interview', 'events', 'Addition', 'Flash &', 'Numbers'].filter(w => text.includes(w));
     check('Russian: no English left on the home page', left.length === 0, left.join(', '));
     await page.screenshot({ path: path.join(SHOTS, 'home-ru.png') });
+    if (PAGES) {
+      await page.goto(addr('privacy'), { waitUntil: 'networkidle' });
+      const ptext = await page.evaluate(() => document.body.innerText);
+      const pleft = ['Privacy policy', 'In short', 'Children', 'Advertising', 'browser', 'About'].filter(w => ptext.includes(w));
+      check('Russian: Privacy page and footer translated', pleft.length === 0, pleft.join(', '));
+      await page.screenshot({ path: path.join(SHOTS, 'privacy-ru.png'), fullPage: true });
+    }
     await page.selectOption('#lang', 'en');
     await page.waitForLoadState('networkidle');
 
@@ -207,8 +263,8 @@ server.listen(0, '127.0.0.1', async () => {
     const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     watch(phone);
     let overflow = 0;
-    for (const hash of ['', '#flash-anzan', '#interview-sprint', '#world-cup']) {
-      await phone.goto(BASE + hash, { waitUntil: 'networkidle' });
+    for (const id of ['home', 'flash-anzan', 'interview-sprint', 'world-cup', 'privacy']) {
+      await phone.goto(addr(id), { waitUntil: 'networkidle' });
       overflow = Math.max(overflow, await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth));
     }
     check('phone width: no sideways scrolling', overflow === 0, `${overflow}px`);

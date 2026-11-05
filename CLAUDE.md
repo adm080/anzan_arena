@@ -6,7 +6,13 @@ questions, next steps). `README.md` has run and deploy steps.
 
 ## Where things are
 
-- `site/` is the live website: static files, no build step. Cloudflare Workers publishes only
+- `site/` is the live website: static files, no build step on Cloudflare. Every page has its own
+  address (`/flash-anzan`, `/about`, `/privacy`); `site/js/pages.js` lists them with their search
+  title, description and page text, and `node tools/build-pages.mjs` writes one HTML file per page
+  from the `site/index.html` template (plus `404.html`, `sitemap.xml`). Run it after editing
+  `pages.js` or `index.html`; never edit the generated `site/<address>.html` files by hand.
+  Serve locally with `node tools/serve.mjs`.
+- `site/` is published as is: Cloudflare Workers publishes only
   this folder (`wrangler.jsonc`); every push to `main` redeploys
   https://anzanarena.com
 - `archive/vN/` holds earlier versions exactly as shipped (`archive/README.md`).
@@ -24,13 +30,17 @@ questions, next steps). `README.md` has run and deploy steps.
 - Contest formats follow the sources listed in PLAN.md. Don't invent rules; label anything
   that is a practice default. Results are practice only, never "official records".
 - Every visible string goes through `t('English text')` and needs a Russian entry in
-  `site/js/lang-ru.js`.
+  `site/js/lang-ru.js`. Page texts in `site/js/pages.js` are marked with its local `t()` too.
+- In Russian, the World Cup is «Кубок мира по устному счёту» and Memoriad stays in Latin letters.
+- The contact address on the site is hello@anzanarena.com (Cloudflare Email Routing forwards it to
+  the owner). Never put the owner's personal email on the site.
 - To change a default for people who already have saved settings, add a one-time migration
   in `renderEvent()` in `site/js/main.js`, keyed by a pref (see `v4-wood` … `v7-flash-defaults`).
 
 ## Before you call a change done
 
 ```bash
+node tools/build-pages.mjs --check   # page files are up to date
 node tools/check-i18n.mjs      # every string has Russian
 node tests/logic.mjs           # rulebook examples, root tolerance, number generator
 node tests/smoke.cjs           # plays every feature in Chromium (preinstalled in cloud sessions)
