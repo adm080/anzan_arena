@@ -1,0 +1,9 @@
+// Cloudflare Workers config: publishes only the static site in ./site
+// (PLAN.md and README.md stay private). No build step, no server code.
+{
+  "name": "anzan-arena",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./site"
+  }
+}

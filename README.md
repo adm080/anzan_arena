@@ -15,36 +15,32 @@ cd site && python3 -m http.server 8000
 
 Then open http://localhost:8000.
 
-## Deploy (Cloudflare Pages, from GitHub)
+## Deploy (Cloudflare Workers, from GitHub)
 
-Repository: https://github.com/adm080/anzan_arena. Only `site/` is published; `PLAN.md` and
-this README stay out of it, because the plan holds private business notes.
+Repository: https://github.com/adm080/anzan_arena. `wrangler.jsonc` tells Cloudflare to
+publish only `site/` as static files; `PLAN.md` and this README stay private.
 
 1. Sign in at dash.cloudflare.com (a free account is enough).
-2. Workers & Pages → Create application → Pages → Import an existing Git repository.
-3. Connect GitHub, pick `adm080/anzan_arena`, then set:
-   - Production branch: `main`
-   - Framework preset: None
-   - Build command: leave empty
-   - Build output directory: `site`
-4. Save and Deploy. The site goes live at `https://<project-name>.pages.dev`.
+2. Workers & Pages → Create application → Import a repository → pick `adm080/anzan_arena`.
+3. Keep the defaults: project name `anzan-arena` (must match `name` in `wrangler.jsonc`),
+   build command empty, deploy command `npx wrangler deploy`, path `/`.
+4. Deploy. The site goes live at `https://anzan-arena.<your-subdomain>.workers.dev`.
 5. Domain: Domain Registration → Register domains → buy the name (Cloudflare charges cost
-   price, about $10–11 a year for .com). Then in the Pages project: Custom domains → Set up
-   a domain → enter it. Cloudflare adds the DNS record and HTTPS by itself.
+   price, about $10–11 a year for .com). Then in the Worker: Settings → Domains & Routes →
+   Add → Custom domain → enter it. Cloudflare adds the DNS record and HTTPS by itself.
 6. Once the domain is live, change `og:image` in `site/index.html` to the full address
    (`https://<domain>/og-image.png`) so link previews show the picture on every platform.
-7. Optional: Pages project → Metrics → Web Analytics → enable (free, no cookies).
+7. Optional: Web Analytics in the Cloudflare dashboard (free, no cookies).
 
 After that, every push to `main` updates the live site, and every other branch gets its own
 preview address. Mark each shipped version as a GitHub release: Releases → Draft a new
 release → new tag `v8` on `main`.
 
-Without Git: zip the contents of `site/` and use Pages → "Upload assets" instead
-(a drag-and-drop project cannot be switched to Git later).
+Without Git: zip the contents of `site/` and drag it into a Cloudflare Pages upload instead.
 
 Extra files added for the web in `site/`: `favicon.svg`, `apple-touch-icon.png`,
-`og-image.png` (link preview), `robots.txt`, `_headers` (basic security headers for
-Cloudflare Pages).
+`og-image.png` (link preview), `robots.txt`, `_headers` (basic security headers,
+read by Cloudflare).
 
 ## Layout
 
