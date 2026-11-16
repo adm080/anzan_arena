@@ -142,8 +142,14 @@ Live website: https://anzanarena.com (from https://github.com/adm080/anzan_arena
     (`/css/style.css`), because an English page moved to `/ru/…` asked for `/ru/favicon.svg`;
     `.gitattributes` keeps LF line endings on Windows. All checks pass (smoke test: 36 checks, run in
     Edge on the owner's PC because Playwright's Chromium download hung there).
-    v8 is archived in `archive/v8`. **Next for search:** submit the sitemap in Google Search Console
-    and Bing again (it now lists 117 addresses).
+    v8 is archived in `archive/v8`. **Live on 16 Nov 2026** (owner: "Yes, go live"): branch
+    `claude/v9-languages` merged into `main` with `--no-ff` (merge commit 11367a6); Cloudflare
+    deployed it about a minute later. Checked on anzanarena.com: a page in every language, `/es` →
+    `/es/`, a translated 404 under `/ja/`, 10 hreflang links per page, 117 addresses in the sitemap,
+    and the Chinese home page running in a browser with no console errors.
+    **Open on 16 Nov:** submit `https://anzanarena.com/sitemap.xml` in Google Search Console and Bing
+    again so the new addresses get found; release tag v9 on GitHub (owner); a read-through of each
+    language by a native-speaking abacus teacher.
 
 ## Events
 
