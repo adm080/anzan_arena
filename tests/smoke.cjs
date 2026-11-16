@@ -17,10 +17,13 @@ const server = http.createServer((req, res) => {
   if (p.endsWith('/')) p += 'index.html';
   let file = path.join(ROOT, p);
   let status = 200;
-  // As on Cloudflare: /flash-anzan is served from flash-anzan.html, unknown addresses get 404.html.
+  // As on Cloudflare: /flash-anzan is served from flash-anzan.html, /es redirects to /es/, and
+  // unknown addresses get the nearest 404.html (/es/nope -> es/404.html, else the root one).
   if (!path.extname(file) && fs.existsSync(`${file}.html`)) file += '.html';
+  if (file.startsWith(ROOT) && fs.existsSync(path.join(file, 'index.html')) && !p.endsWith('/')) { res.writeHead(307, { location: `${p}/` }); res.end(); return; }
   if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-    file = path.join(ROOT, '404.html');
+    const near = path.join(ROOT, p.split('/')[1] || '', '404.html');
+    file = near.startsWith(ROOT) && fs.existsSync(near) ? near : path.join(ROOT, '404.html');
     status = 404;
     if (!fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
   }
@@ -58,7 +61,7 @@ server.listen(0, '127.0.0.1', async () => {
       const url = m.location()?.url || '';
       if (/fonts\.(googleapis|gstatic)\.com/.test(url)) return; // offline fonts are not a site error
       if (url.endsWith('/no/such/page')) return; // the 404 the not-found check asks for on purpose
-      errors.push(m.text());
+      errors.push(url ? `${m.text()} [${url}]` : m.text());
     });
   };
   try {
@@ -241,16 +244,25 @@ server.listen(0, '127.0.0.1', async () => {
     check('dark mode choice is remembered', (await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark');
     await page.click('#theme-toggle');
 
+    // v9+: every language has its own addresses (/ru/flash-anzan); site/js/languages.js lists them.
+    const langsFile = path.join(ROOT, 'js', 'languages.js');
+    const { LANGS = null } = fs.existsSync(langsFile) ? await import(require('url').pathToFileURL(langsFile)) : {};
+    const langAddr = (lang, id) => { const slug = PAGES.find(x => x.id === id).slug; return `${BASE}${lang === 'en' ? '' : `${lang}/`}${slug}`; };
+    const ENGLISH_LEFT = ['Start', 'Interview', 'events', 'Addition', 'Flash &', 'Numbers'];
+
     // Russian
     await page.selectOption('#lang', 'ru');
     await page.waitForLoadState('networkidle');
     await page.waitForSelector('.card');
+    if (LANGS) check('Russian: the language switch moves to /ru/', new URL(page.url()).pathname === '/ru/', page.url());
     const text = await page.evaluate(() => document.body.innerText);
-    const left = ['Start', 'Interview', 'events', 'Addition', 'Flash &', 'Numbers'].filter(w => text.includes(w));
+    const left = ENGLISH_LEFT.filter(w => text.includes(w));
     check('Russian: no English left on the home page', left.length === 0, left.join(', '));
     await page.screenshot({ path: path.join(SHOTS, 'home-ru.png') });
     if (PAGES) {
       await page.goto(addr('privacy'), { waitUntil: 'networkidle' });
+      await page.waitForSelector('.prose h1');
+      if (LANGS) check('Russian: an English address moves to the saved language (/ru/privacy)', new URL(page.url()).pathname === '/ru/privacy', page.url());
       const ptext = await page.evaluate(() => document.body.innerText);
       const pleft = ['Privacy policy', 'In short', 'Children', 'Advertising', 'browser', 'About'].filter(w => ptext.includes(w));
       check('Russian: Privacy page and footer translated', pleft.length === 0, pleft.join(', '));
@@ -258,16 +270,60 @@ server.listen(0, '127.0.0.1', async () => {
     }
     await page.selectOption('#lang', 'en');
     await page.waitForLoadState('networkidle');
+    await page.waitForSelector('.prose h1');
+    if (LANGS) check('English: the language switch moves back to /privacy', new URL(page.url()).pathname === '/privacy' && (await page.evaluate(() => document.documentElement.lang)) === 'en', page.url());
 
-    // phone width: nothing scrolls sideways
+    // every other language, at its own addresses
+    if (LANGS && PAGES) {
+      const others = Object.keys(LANGS).filter(l => l !== 'en' && l !== 'ru');
+      const leftover = [];
+      const wrongLang = [];
+      const leaks = [];
+      const missing = [];
+      for (const lang of others) {
+        await page.goto(langAddr(lang, 'home'), { waitUntil: 'networkidle' });
+        await page.waitForSelector('.card');
+        if ((await page.evaluate(() => document.documentElement.lang)) !== LANGS[lang].hreflang) wrongLang.push(lang);
+        const body = await page.evaluate(() => document.body.innerText);
+        const words = ENGLISH_LEFT.filter(w => body.includes(w));
+        if (words.length) leftover.push(`${lang}: ${words.join('/')}`);
+        // links to other pages stay in the language
+        const hrefs = await page.$$eval('a.card, .foot-links a[href^="/"], a.brand', as => as.map(a => a.getAttribute('href')));
+        if (hrefs.some(h => !h.startsWith(`/${lang}/`))) leaks.push(`${lang}: ${hrefs.find(h => !h.startsWith(`/${lang}/`))}`);
+        await page.screenshot({ path: path.join(SHOTS, `home-${lang}.png`) });
+        await page.goto(langAddr(lang, 'flash-anzan'), { waitUntil: 'networkidle' });
+        await page.waitForSelector('.ev-head h1');
+        await page.screenshot({ path: path.join(SHOTS, `flash-page-${lang}.png`), fullPage: true });
+        const res = await page.goto(`${BASE}${lang}/no/such/page`, { waitUntil: 'networkidle' });
+        await page.waitForSelector('.prose h1');
+        if (res.status() !== 404 || (await page.textContent('.prose h1')) === 'Page not found') missing.push(lang);
+      }
+      check(`${others.length} more languages: <html lang> set from the address`, wrongLang.length === 0, wrongLang.join(', '));
+      check(`${others.length} more languages: no English left on the home page`, leftover.length === 0, leftover.join('; '));
+      check(`${others.length} more languages: links stay in the language`, leaks.length === 0, leaks.join('; '));
+      check(`${others.length} more languages: translated not-found page with status 404`, missing.length === 0, missing.join(', '));
+      // the page head lists every language version for search engines
+      await page.goto(langAddr('es', 'flash-anzan'), { waitUntil: 'networkidle' });
+      const alts = await page.$$eval('link[rel="alternate"][hreflang]', ls => ls.map(l => `${l.hreflang} ${new URL(l.href).pathname}`));
+      check('hreflang links list every language', alts.length === Object.keys(LANGS).length + 1 && alts.includes('es /es/flash-anzan') && alts.includes('x-default /flash-anzan'), alts.join(', '));
+      check('canonical link is the language\'s own address', (await page.getAttribute('link[rel="canonical"]', 'href')) === `${SITE_URL}/es/flash-anzan`);
+      await page.goto(langAddr('en', 'home'), { waitUntil: 'networkidle' });
+    }
+
+    // phone width: nothing scrolls sideways (in every language)
     const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     watch(phone);
     let overflow = 0;
-    for (const id of ['home', 'flash-anzan', 'interview-sprint', 'world-cup', 'privacy']) {
-      await phone.goto(addr(id), { waitUntil: 'networkidle' });
-      overflow = Math.max(overflow, await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth));
+    const wide = [];
+    for (const lang of LANGS && PAGES ? Object.keys(LANGS) : ['en']) {
+      for (const id of ['home', 'flash-anzan', 'interview-sprint', 'world-cup', 'privacy']) {
+        await phone.goto(LANGS && PAGES ? langAddr(lang, id) : addr(id), { waitUntil: 'networkidle' });
+        const o = await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        if (o > 0) wide.push(`${lang}/${id} ${o}px`);
+        overflow = Math.max(overflow, o);
+      }
     }
-    check('phone width: no sideways scrolling', overflow === 0, `${overflow}px`);
+    check('phone width: no sideways scrolling', overflow === 0, wide.join(', '));
 
     check('no script errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   } catch (e) {

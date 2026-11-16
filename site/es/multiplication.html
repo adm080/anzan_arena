@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Multiplicación mental: 8 cifras por 8 cifras, con reglas de la Copa del Mundo · Anzan Arena</title>
+<meta name="description" content="Practica la prueba de multiplicación de la Copa del Mundo de Cálculo Mental: multiplica mentalmente dos números de 8 cifras y escribe el producto completo. 10 minutos, +1 por acierto y −1 por fallo.">
+<script>/* light mode on a first visit; a saved choice from the moon/sun button wins */try{var p=(JSON.parse(localStorage.getItem('anzan-arena/v1')||'{}').prefs)||{};document.documentElement.dataset.theme=p.theme==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}</script>
+<meta name="theme-color" content="#EEF1F3">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Anzan Arena">
+<meta property="og:title" content="Multiplicación mental: 8 cifras por 8 cifras, con reglas de la Copa del Mundo · Anzan Arena">
+<meta property="og:description" content="Practica la prueba de multiplicación de la Copa del Mundo de Cálculo Mental: multiplica mentalmente dos números de 8 cifras y escribe el producto completo. 10 minutos, +1 por acierto y −1 por fallo.">
+<link rel="canonical" href="https://anzanarena.com/es/multiplication">
+<meta property="og:url" content="https://anzanarena.com/es/multiplication">
+<link rel="alternate" hreflang="en" href="https://anzanarena.com/multiplication">
+<link rel="alternate" hreflang="ru" href="https://anzanarena.com/ru/multiplication">
+<link rel="alternate" hreflang="es" href="https://anzanarena.com/es/multiplication">
+<link rel="alternate" hreflang="pt" href="https://anzanarena.com/pt/multiplication">
+<link rel="alternate" hreflang="tr" href="https://anzanarena.com/tr/multiplication">
+<link rel="alternate" hreflang="id" href="https://anzanarena.com/id/multiplication">
+<link rel="alternate" hreflang="vi" href="https://anzanarena.com/vi/multiplication">
+<link rel="alternate" hreflang="ja" href="https://anzanarena.com/ja/multiplication">
+<link rel="alternate" hreflang="zh-Hans" href="https://anzanarena.com/zh/multiplication">
+<link rel="alternate" hreflang="x-default" href="https://anzanarena.com/multiplication">
+<meta property="og:image" content="https://anzanarena.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@500;700&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Be+Vietnam+Pro:wght@400;600;700&family=Noto+Serif:wght@700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<script type="module" src="/js/main.js"></script>
+<link rel="modulepreload" href="/js/lang-es.js">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in wrap">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 34 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="1" y="1" width="32" height="24" rx="3"/>
+        <path d="M1 9.5h32" stroke-width="2.4"/>
+        <path d="M9 1v24M17 1v24M25 1v24" stroke-width="1"/>
+        <g fill="currentColor" stroke="none">
+          <path d="M5 6.6 9 4.6l4 2-4 2z"/>
+          <path d="M13 12.8l4-2 4 2-4 2z"/>
+          <path d="M13 17l4-2 4 2-4 2z"/>
+          <path d="M21 6.6l4-2 4 2-4 2z"/>
+          <path d="M21 12.8l4-2 4 2-4 2z"/>
+          <path d="M5 21.2l4-2 4 2-4 2z"/>
+        </g>
+      </svg>
+      <span>Anzan Arena</span>
+    </a>
+    <div class="top-right">
+      <p class="streak-pill is-cold" id="streak"><span class="streak-flame"></span><span class="streak-num roll mono">0</span><span class="sr-only"></span></p>
+      <label class="lang-pick"><span id="lang-icon"></span><span id="lang-short" class="mono">EN</span><select id="lang"></select></label>
+      <button type="button" class="icon-btn" id="theme-toggle"></button>
+      <button type="button" class="icon-btn" id="sound-toggle" aria-pressed="true"></button>
+    </div>
+  </div>
+</header>
+<main id="app"></main>
+<footer class="site-foot" id="site-foot"></footer>
+<div class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-label="Training run"></div>
+<noscript><div class="wrap noscript"><h1>Multiplicación mental: 8 cifras por 8 cifras, con reglas de la Copa del Mundo</h1><h2>Cómo funciona</h2><p>Cada ejercicio son dos números de 8 cifras. Multiplícalos mentalmente y escribe el producto completo. Tienes 10 minutos.</p><p>Los números van uno debajo del otro, como en la hoja de la Copa del Mundo. En los ajustes puedes ponerlos en una sola línea.</p><h2>Puntuación</h2><p>Como en las reglas de la Copa del Mundo de 2024: un punto por cada acierto, un punto menos por cada fallo, y la puntuación nunca baja de cero.</p><h2>Como referencia</h2><p>En la Copa del Mundo de Cálculo Mental de 2024, el ganador de la multiplicación hizo 25 puntos.</p><p>Anzan Arena necesita JavaScript.</p></div></noscript>
+</body>
+</html>

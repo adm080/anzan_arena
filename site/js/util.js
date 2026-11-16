@@ -1,5 +1,5 @@
 // Shared helpers: random numbers, formatting and answer parsing.
-import { groupSep, locale, t, getLang } from './i18n.js';
+import { groupSep, decimalSep, gap, locale, t } from './i18n.js';
 // Large values use BigInt so 8-digit products and 10-digit sums stay exact.
 
 export const randInt = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
@@ -68,8 +68,8 @@ export function fmtSec(x, unit = true) {
     const r = Math.round(x * 1000) / 1000;
     str = Math.abs(r * 100 - Math.round(r * 100)) < 1e-6 ? r.toFixed(2) : r.toFixed(3);
   }
-  if (getLang() === 'ru') str = str.replace('.', ',');
-  return unit ? `${str} ${t('s')}` : str;
+  str = str.replace('.', decimalSep());
+  return unit ? `${str}${gap()}${t('s')}` : str;
 }
 
 /** m:ss for countdown clocks. */

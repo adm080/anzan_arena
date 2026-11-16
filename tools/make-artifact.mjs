@@ -10,6 +10,8 @@ const src = fs.readFileSync(new URL('../site/index.html', import.meta.url), 'utf
 let out = src;
 for (const re of [/<!doctype html>\s*/i, /<html[^>]*>\s*/i, /<\/html>\s*/i, /<head>\s*/i, /<\/head>\s*/i, /<body>\s*/i, /<\/body>\s*/i,
   /<meta charset="utf-8">\s*/i, /<meta name="viewport"[^>]*>\s*/i]) out = out.replace(re, '');
+// The web pages use root-based paths (/css/style.css); the artifact serves its files next to the page.
+out = out.replace(/\b(href|src)="\/((?:css|js)\/[^"]*|favicon\.svg|apple-touch-icon\.png)"/g, '$1="$2"');
 // The artifact names itself from the first <title>; keep it short there.
 out = out.replace(/<title>[^<]*<\/title>/, '<title>Anzan Arena</title>');
 // The preview is one page with no per-address files, so pages use #flash-anzan addresses there.

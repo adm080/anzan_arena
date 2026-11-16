@@ -1,0 +1,4 @@
+# Keep LF line endings on every machine, Windows checkouts too: tools/build-pages.mjs edits the
+# page template by matching text, and its --check compares files byte for byte.
+* text=auto eol=lf
+*.png binary

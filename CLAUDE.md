@@ -7,10 +7,14 @@ questions, next steps). `README.md` has run and deploy steps.
 ## Where things are
 
 - `site/` is the live website: static files, no build step on Cloudflare. Every page has its own
-  address (`/flash-anzan`, `/about`, `/privacy`); `site/js/pages.js` lists them with their search
-  title, description and page text, and `node tools/build-pages.mjs` writes one HTML file per page
-  from the `site/index.html` template (plus `404.html`, `sitemap.xml`). Run it after editing
-  `pages.js` or `index.html`; never edit the generated `site/<address>.html` files by hand.
+  address (`/flash-anzan`, `/about`, `/privacy`), and every language but English has its own copy
+  (`/es/flash-anzan`, `/ja/`); `site/js/pages.js` lists the pages with their search title,
+  description and page text, `site/js/languages.js` the languages, and
+  `node tools/build-pages.mjs` writes one HTML file per page and language from the
+  `site/index.html` template (`site/<address>.html`, `site/<lang>/<address>.html`, a `404.html`
+  per language, `sitemap.xml`). Run it after editing `pages.js`, `languages.js`, a language file
+  or `index.html`; never edit the generated HTML files by hand.
+- `.gitattributes` keeps LF line endings on Windows too; the page builder needs them.
   Serve locally with `node tools/serve.mjs`.
 - `site/` is published as is: Cloudflare Workers publishes only
   this folder (`wrangler.jsonc`); every push to `main` redeploys
@@ -29,9 +33,16 @@ questions, next steps). `README.md` has run and deploy steps.
 - The streak is right answers in a row, across every event.
 - Contest formats follow the sources listed in PLAN.md. Don't invent rules; label anything
   that is a practice default. Results are practice only, never "official records".
-- Every visible string goes through `t('English text')` and needs a Russian entry in
-  `site/js/lang-ru.js`. Page texts in `site/js/pages.js` are marked with its local `t()` too.
-- In Russian, the World Cup is «Кубок мира по устному счёту» and Memoriad stays in Latin letters.
+- Every visible string goes through `t('English text')` and needs an entry in every language file
+  `site/js/lang-<code>.js` (ru, es, pt, tr, id, vi, ja, zh; listed in `site/js/languages.js`).
+  Page texts in `site/js/pages.js` are marked with its local `t()` too. Put numbers and names in
+  `{placeholders}` rather than gluing words around them, so each language can order the sentence.
+- Translations must read as written by a native speaker in that field, not word for word (owner,
+  16 Nov 2026). Each language file starts with its glossary (World Cup, event, problem, streak,
+  digits); keep new strings consistent with it. Japanese and Chinese use the abacus terms
+  (3桁15口 / 3位15笔: digits and numbers per problem).
+- In Russian, the World Cup is «Кубок мира по устному счёту»; Memoriad stays in Latin letters in
+  every language.
 - The contact address on the site is hello@anzanarena.com (Cloudflare Email Routing forwards it to
   the owner). Never put the owner's personal email on the site.
 - To change a default for people who already have saved settings, add a one-time migration
@@ -41,7 +52,7 @@ questions, next steps). `README.md` has run and deploy steps.
 
 ```bash
 node tools/build-pages.mjs --check   # page files are up to date
-node tools/check-i18n.mjs      # every string has Russian
+node tools/check-i18n.mjs      # every string in every language, placeholders intact
 node tests/logic.mjs           # rulebook examples, root tolerance, number generator
 node tests/smoke.cjs           # plays every feature in Chromium (preinstalled in cloud sessions)
 ```
