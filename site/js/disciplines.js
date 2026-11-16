@@ -83,7 +83,7 @@ function divisionTask(layout) {
 function rootTask(radDigits, sig) {
   const tk = sqrtTask(radDigits, sig);
   return {
-    html: `<div class="root mono">${radical(digitsHTML(tk.n), `${t('square root of')} ${tk.n}`)}</div>`,
+    html: `<div class="root mono">${radical(digitsHTML(tk.n), t('square root of {n}', { n: tk.n }))}</div>`,
     label: `<span class="mono">√${fmtBig(tk.n)}</span>`,
     answerText: tk.answer,
     check: tk.check,

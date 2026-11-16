@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Anzan nhìn: cộng nhẩm các cột số · Anzan Arena</title>
+<meta name="description" content="Luyện anzan nhìn: các cột số có cộng có trừ, tính nhẩm trong thời gian giới hạn, theo thể thức phần thi nhìn tính của các cuộc thi bàn tính.">
+<script>/* light mode on a first visit; a saved choice from the moon/sun button wins */try{var p=(JSON.parse(localStorage.getItem('anzan-arena/v1')||'{}').prefs)||{};document.documentElement.dataset.theme=p.theme==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}</script>
+<meta name="theme-color" content="#EEF1F3">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Anzan Arena">
+<meta property="og:title" content="Anzan nhìn: cộng nhẩm các cột số · Anzan Arena">
+<meta property="og:description" content="Luyện anzan nhìn: các cột số có cộng có trừ, tính nhẩm trong thời gian giới hạn, theo thể thức phần thi nhìn tính của các cuộc thi bàn tính.">
+<link rel="canonical" href="https://anzanarena.com/vi/visual-anzan">
+<meta property="og:url" content="https://anzanarena.com/vi/visual-anzan">
+<link rel="alternate" hreflang="en" href="https://anzanarena.com/visual-anzan">
+<link rel="alternate" hreflang="ru" href="https://anzanarena.com/ru/visual-anzan">
+<link rel="alternate" hreflang="es" href="https://anzanarena.com/es/visual-anzan">
+<link rel="alternate" hreflang="pt" href="https://anzanarena.com/pt/visual-anzan">
+<link rel="alternate" hreflang="tr" href="https://anzanarena.com/tr/visual-anzan">
+<link rel="alternate" hreflang="id" href="https://anzanarena.com/id/visual-anzan">
+<link rel="alternate" hreflang="vi" href="https://anzanarena.com/vi/visual-anzan">
+<link rel="alternate" hreflang="ja" href="https://anzanarena.com/ja/visual-anzan">
+<link rel="alternate" hreflang="zh-Hans" href="https://anzanarena.com/zh/visual-anzan">
+<link rel="alternate" hreflang="x-default" href="https://anzanarena.com/visual-anzan">
+<meta property="og:image" content="https://anzanarena.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@500;700&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Be+Vietnam+Pro:wght@400;600;700&family=Noto+Serif:wght@700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<script type="module" src="/js/main.js"></script>
+<link rel="modulepreload" href="/js/lang-vi.js">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in wrap">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 34 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="1" y="1" width="32" height="24" rx="3"/>
+        <path d="M1 9.5h32" stroke-width="2.4"/>
+        <path d="M9 1v24M17 1v24M25 1v24" stroke-width="1"/>
+        <g fill="currentColor" stroke="none">
+          <path d="M5 6.6 9 4.6l4 2-4 2z"/>
+          <path d="M13 12.8l4-2 4 2-4 2z"/>
+          <path d="M13 17l4-2 4 2-4 2z"/>
+          <path d="M21 6.6l4-2 4 2-4 2z"/>
+          <path d="M21 12.8l4-2 4 2-4 2z"/>
+          <path d="M5 21.2l4-2 4 2-4 2z"/>
+        </g>
+      </svg>
+      <span>Anzan Arena</span>
+    </a>
+    <div class="top-right">
+      <p class="streak-pill is-cold" id="streak"><span class="streak-flame"></span><span class="streak-num roll mono">0</span><span class="sr-only"></span></p>
+      <label class="lang-pick"><span id="lang-icon"></span><span id="lang-short" class="mono">EN</span><select id="lang"></select></label>
+      <button type="button" class="icon-btn" id="theme-toggle"></button>
+      <button type="button" class="icon-btn" id="sound-toggle" aria-pressed="true"></button>
+    </div>
+  </div>
+</header>
+<main id="app"></main>
+<footer class="site-foot" id="site-foot"></footer>
+<div class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-label="Training run"></div>
+<noscript><div class="wrap noscript"><h1>Anzan nhìn: cộng nhẩm các cột số</h1><h2>Cách luyện</h2><p>Mỗi bài là một cột số, có số cộng và có số trừ. Hãy tính nhẩm kết quả rồi nhập vào. Mỗi lượt kéo dài 8 phút, và điểm của bạn là số bài làm đúng.</p><p>Thể thức này theo phần thi nhìn tính của các cuộc thi bàn tính như UCMAS, nơi học sinh làm 200 bài trong 8 phút.</p><p>Anzan Arena cần JavaScript để hoạt động.</p></div></noscript>
+</body>
+</html>

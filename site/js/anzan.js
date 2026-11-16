@@ -116,7 +116,7 @@ export function flashPresenter(s, opts = {}) {
   };
 }
 
-const MINUS_WORDS = { en: 'minus', ru: 'минус', uk: 'мінус', ja: 'マイナス', de: 'minus', fr: 'moins', es: 'menos', it: 'meno', pt: 'menos', tr: 'eksi', zh: '减', ko: '빼기', ms: 'tolak', id: 'kurang', hi: 'घटा', ar: 'ناقص', kk: 'минус', uz: 'minus', nl: 'min', pl: 'minus' };
+const MINUS_WORDS = { en: 'minus', ru: 'минус', uk: 'мінус', ja: 'マイナス', de: 'minus', fr: 'moins', es: 'menos', it: 'meno', pt: 'menos', tr: 'eksi', zh: '减', ko: '빼기', ms: 'tolak', id: 'kurang', hi: 'घटा', ar: 'ناقص', kk: 'минус', uz: 'minus', vi: 'trừ', nl: 'min', pl: 'minus' };
 
 export const hasSpeech = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 
@@ -394,7 +394,7 @@ export function startAnzan(def, s, present, { onExit, timed }) {
         : `<p class="summary-big">✗</p><p class="summary-line">${t('No correct run. Try a slower start.')}</p>`;
     } else {
       head = `<p class="summary-big mono">${oks.length}/${log.length}</p>
-        <p class="summary-line">${t('right')}${timed ? ` · ${s.digits}d × ${s.count} · ${fmtSec(s.interval)}` : ''}</p>`;
+        <p class="summary-line">${t('right')}${timed ? ` · ${t('{n}d', { n: s.digits })} × ${s.count} · ${fmtSec(s.interval)}` : ''}</p>`;
     }
     if (bestStreak >= 1) head += `<p class="streak-badge is-static">${flameIcon()}<span>${t('best streak')}</span><b class="mono">${bestStreak}</b></p>`;
     verdict.innerHTML = `

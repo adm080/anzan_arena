@@ -8,7 +8,8 @@ project log (versions and their links, decisions, rules, next steps).
 
 It is a static site: everything that goes on the web is in `site/`, and Cloudflare runs no
 build. Serve it with the small server in `tools/`, which answers like Cloudflare does
-(`/flash-anzan` from `site/flash-anzan.html`, unknown addresses with `site/404.html`):
+(`/flash-anzan` from `site/flash-anzan.html`, `/es/flash-anzan` from `site/es/flash-anzan.html`,
+unknown addresses with the nearest `404.html`):
 
 ```bash
 node tools/serve.mjs
@@ -32,6 +33,21 @@ node tools/build-pages.mjs
 
 In the browser, `main.js` reads the address and draws the page; links between pages switch
 without reloading. Old links such as `anzanarena.com/#interview-sprint` move to the new address.
+
+## Languages (v9)
+
+English, Russian, Spanish, Portuguese (Brazil), Turkish, Indonesian, Vietnamese, Japanese and
+Simplified Chinese. `site/js/languages.js` lists them; each one's text is in
+`site/js/lang-<code>.js` (keys are the English strings), and the browser downloads only the
+language in use. English lives at the root; every other language has its own addresses
+(`/es/`, `/es/flash-anzan`, `/ja/privacy`), which `tools/build-pages.mjs` writes into
+`site/<code>/` with translated titles and descriptions, `<html lang>`, and `hreflang` links to
+the same page in every language (also in `sitemap.xml`), so search engines show each visitor
+their own language. An English address opened by someone who chose another language (or whose
+device is set to one) moves to that language's address. The language switch keeps the page.
+
+To add a language: add it to `languages.js`, copy `lang-ru.js` to `lang-<code>.js`, translate
+the values and `PLURALS`, then run `node tools/build-pages.mjs` and `node tools/check-i18n.mjs`.
 
 ## Deploy (Cloudflare Workers, from GitHub)
 
@@ -66,7 +82,7 @@ read by Cloudflare).
 
 ```bash
 node tools/build-pages.mjs --check   # the page files match site/js/pages.js and index.html
-node tools/check-i18n.mjs   # every visible string has a Russian translation
+node tools/check-i18n.mjs   # every visible string is translated in every language
 node tests/logic.mjs        # World Cup rulebook examples, square-root tolerance, number generator
 node tests/smoke.cjs        # serves site/ and plays every feature in Chromium
 ```
@@ -77,7 +93,7 @@ an older version, e.g. `node tests/smoke.cjs archive/v6` (older versions fail ne
 
 ## Earlier versions
 
-`archive/v1` … `archive/v7` hold the complete code of every earlier version, with a table of
+`archive/v1` … `archive/v8` hold the complete code of every earlier version, with a table of
 what changed and how to view or restore one in `archive/README.md`.
 
 ## Artifact preview

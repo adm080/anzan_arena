@@ -1,5 +1,15 @@
 // Russian interface text. Keys are the English strings used in the code.
-export const RU = {
+// PLURALS: the word after a number, by plural category (Intl.PluralRules): 1 ответ, 2 ответа, 5 ответов.
+export const PLURALS = {
+  answer: { one: 'ответ', few: 'ответа', many: 'ответов', other: 'ответа' },
+  number: { one: 'число', few: 'числа', many: 'чисел', other: 'числа' },
+  digit: { one: 'цифра', few: 'цифры', many: 'цифр', other: 'цифры' },
+  task: { one: 'задача', few: 'задачи', many: 'задач', other: 'задачи' },
+  problem: { one: 'пример', few: 'примера', many: 'примеров', other: 'примера' },
+  minute: { one: 'минута', few: 'минуты', many: 'минут', other: 'минуты' },
+};
+
+export const STRINGS = {
   'This browser cannot read numbers aloud. Try Chrome, Edge or Safari.': 'Этот браузер не умеет читать числа вслух. Попробуйте Chrome, Edge или Safari.',
   'Total?': 'Сумма?',
   'Check': 'Проверить',
@@ -49,7 +59,7 @@ export const RU = {
   'Subtraction': 'Вычитание',
   'times': 'умножить на',
   'divided by': 'разделить на',
-  'square root of': 'квадратный корень из',
+  'square root of {n}': 'квадратный корень из {n}',
   'Neurons: on the ready, go!': 'Нейроны: на старт, внимание, марш!',
   'Flash Anzan': 'Флеш-анзан',
   '3d × 15 · record pace 0.107 s': '3-зн. × 15 · рекорд 0,107 с',
@@ -377,4 +387,5 @@ export const RU = {
   'If this policy changes, the date above changes too. Questions: {email}.': 'Если политика изменится, изменится и дата выше. Вопросы: {email}.',
   'Cloudflare privacy policy': 'политика конфиденциальности Cloudflare',
   'Google privacy policy': 'политика конфиденциальности Google',
+  'Anzan Arena needs JavaScript.': 'Для работы Anzan Arena нужен JavaScript.',
 };

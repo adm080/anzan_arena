@@ -7,6 +7,8 @@ const t = text => text;
 
 export const SITE_URL = 'https://anzanarena.com';
 export const CONTACT = 'hello@anzanarena.com';
+/** Shown under the page text to visitors whose browser has JavaScript off. */
+export const NEEDS_JS = t('Anzan Arena needs JavaScript.');
 
 /* Section headings shared by several pages. */
 const HOW = t('How it works');

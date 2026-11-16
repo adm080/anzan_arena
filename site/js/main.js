@@ -8,7 +8,8 @@ import { flashPresenter, speechPresenter, speechVoices, hasSpeech, sayText, unlo
 import { clamp, esc, when, fmtSec, fmtBig, makeSequence, randomDate } from './util.js';
 import { icon } from './icons.js';
 import { flame, burst, roll, replay, isMilestone } from './fx.js';
-import { t, LANGS, getLang, setLang } from './i18n.js';
+import { t, LANGS, getLang, setLang, locale, addressPrefix } from './i18n.js';
+import { langOfPath, stripLang } from './languages.js';
 import { LINKS, SITE_URL, pageById, pageBySlug, titleOf } from './pages.js';
 
 const SITE = 'Anzan Arena';
@@ -103,13 +104,24 @@ window.addEventListener('anzan:streak', e => {
 // The live site gives every page a real address (/flash-anzan), served from its own HTML file
 // (tools/build-pages.mjs) so search engines can find each page. The artifact preview has no such
 // files, so tools/make-artifact.mjs sets window.HASH_ROUTES and pages use #flash-anzan instead.
+// Every language but English has its own addresses: /es/flash-anzan, /es/ for the home page.
 const HASH = !!window.HASH_ROUTES;
-const href = page => (HASH ? `#${page.slug}` : `/${page.slug}`);
+const PREFIX = addressPrefix();
+const href = page => (HASH ? `#${page.slug}` : `${PREFIX}/${page.slug}`);
 const HOME = pageById('home');
+
+/** The page part of an address: '/es/flash-anzan' -> 'flash-anzan', '/' -> ''. */
+const slugOf = pathname => decodeURIComponent(stripLang(pathname)).replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').replace(/^index$/, '');
 
 function currentSlug() {
   if (HASH) return decodeURIComponent(location.hash.slice(1));
-  return decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').replace(/^index$/, '');
+  return slugOf(location.pathname);
+}
+
+// An English address shown in another language (the visitor's saved choice or device language,
+// see i18n.js) moves to that language's own address: /flash-anzan -> /es/flash-anzan.
+if (!HASH && (langOfPath(location.pathname) || 'en') !== getLang() && pageBySlug(currentSlug())) {
+  history.replaceState(null, '', `${href(pageBySlug(currentSlug()))}${location.search}${location.hash}`);
 }
 
 // Links from before v8 used #ids (anzanarena.com/#interview-sprint): move them to the new address.
@@ -121,6 +133,7 @@ if (!HASH && location.hash.length > 1) {
 
 const metaDesc = document.querySelector('meta[name="description"]');
 const canonical = document.querySelector('link[rel="canonical"]');
+const alternates = [...document.querySelectorAll('link[rel="alternate"][hreflang]')];
 
 function route() {
   cleanupView?.();
@@ -135,7 +148,11 @@ function route() {
   document.title = page ? titleOf(page, t) : `${t('Page not found')} · ${SITE}`;
   if (page) {
     metaDesc?.setAttribute('content', t(page.description));
-    if (!HASH) canonical?.setAttribute('href', `${SITE_URL}/${page.slug}`);
+    if (!HASH) {
+      canonical?.setAttribute('href', `${SITE_URL}${PREFIX}/${page.slug}`);
+      // The same page in every language (written by tools/build-pages.mjs; kept right after moving).
+      for (const a of alternates) a.setAttribute('href', a.getAttribute('href').replace(/[^/]*$/, page.slug));
+    }
   }
   window.scrollTo(0, 0);
 }
@@ -148,7 +165,8 @@ else {
     const a = e.target.closest('a[href]');
     if (!a || a.target || a.hasAttribute('download')) return;
     const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || !pageBySlug(url.pathname.replace(/^\/+|\/+$/g, ''))) return;
+    // Only pages in the same language swap in place; another language loads its own page.
+    if (url.origin !== location.origin || langOfPath(url.pathname) !== langOfPath(location.pathname) || !pageBySlug(slugOf(url.pathname))) return;
     e.preventDefault();
     if (url.pathname !== location.pathname) history.pushState(null, '', url.pathname);
     route();
@@ -313,7 +331,7 @@ function renderEvent(d) {
       <header class="ev-head">
         <div class="ev-title">
           ${d.badge ? `<p class="badge">${icon('trophy')}${d.badge}</p>` : ''}
-          <h1>${d.name}${d.native ? ` <span class="native" lang="ja">${d.native}</span>` : ''}</h1>
+          <h1>${d.name}${d.native && d.native !== d.name ? ` <span class="native" lang="ja">${d.native}</span>` : ''}</h1>
           <p class="tagline">${d.tagline}</p>
         </div>
         ${chipsHTML(d)}
@@ -582,7 +600,7 @@ function mountPreview(d, s, el) {
   return api;
 }
 
-const dayShort = wd => new Intl.DateTimeFormat(getLang(), { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, 1 + wd)));
+const dayShort = wd => new Intl.DateTimeFormat(locale(), { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, 1 + wd)));
 
 /* ---------- controls ---------- */
 

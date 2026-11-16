@@ -4,6 +4,8 @@
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 if (!globalThis.navigator) Object.defineProperty(globalThis, 'navigator', { value: { language: 'en-GB' }, configurable: true });
 globalThis.document = { documentElement: {} };
+globalThis.window = globalThis;
+globalThis.location = { pathname: '/' }; // an English address (i18n.js reads the language from it)
 
 const u = await import('../site/js/util.js');
 

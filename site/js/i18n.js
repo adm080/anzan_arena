@@ -1,69 +1,90 @@
 // Interface language. Code uses the English text as the key: t('Start') -> 'Старт'.
 // A missing translation falls back to English, so nothing breaks while adding languages.
-// Changing language reloads the page, so text built when modules load is always right.
-import { RU } from './lang-ru.js';
+// Changing language loads the page again, so text built when modules load is always right.
+// The languages are listed in languages.js; each one's text is in lang-<code>.js, and only the
+// language in use is downloaded.
+import { LANGS, DEFAULT_LANG, langPrefix, langOfPath, stripLang } from './languages.js';
+
+export { LANGS };
 
 const KEY = 'anzan-arena/lang';
-export const LANGS = { en: { name: 'English', short: 'EN' }, ru: { name: 'Русский', short: 'RU' } };
-const DICTS = { ru: RU };
+// The artifact preview has no per-language addresses (see main.js), so it goes by the saved choice.
+const HASH = !!window.HASH_ROUTES;
 
-let lang = 'en';
-try { lang = localStorage.getItem(KEY) || ''; } catch { lang = ''; }
-if (!LANGS[lang]) lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
-if (!LANGS[lang]) lang = 'en';
-document.documentElement.lang = lang;
+function savedLang() {
+  let s = '';
+  try { s = localStorage.getItem(KEY) || ''; } catch { /* storage blocked */ }
+  return LANGS[s] ? s : null;
+}
+function deviceLang() {
+  const list = navigator.languages?.length ? navigator.languages : [navigator.language || ''];
+  for (const l of list) {
+    const code = l.slice(0, 2).toLowerCase();
+    if (LANGS[code]) return code;
+  }
+  return null;
+}
+
+// An address with a language (/es/flash-anzan) shows that language. An English address shows
+// the visitor's saved choice, else their device language; main.js then moves the address to
+// that language's address (/flash-anzan -> /es/flash-anzan).
+const lang = (!HASH && langOfPath(location.pathname)) || savedLang() || deviceLang() || DEFAULT_LANG;
+document.documentElement.lang = LANGS[lang].hreflang;
+
+const EN_PLURALS = {
+  answer: { one: 'answer', other: 'answers' }, number: { one: 'number', other: 'numbers' },
+  digit: { one: 'digit', other: 'digits' }, task: { one: 'task', other: 'tasks' },
+  problem: { one: 'problem', other: 'problems' }, minute: { one: 'minute', other: 'minutes' },
+};
+const { STRINGS, PLURALS } = lang === DEFAULT_LANG ? { STRINGS: {}, PLURALS: EN_PLURALS } : await import(`./lang-${lang}.js`);
 
 export const getLang = () => lang;
-/** BCP 47 locale for dates and speech. */
-export const locale = () => ({ en: 'en-GB', ru: 'ru-RU' }[lang] || 'en-GB');
+/** BCP 47 locale for dates, numbers and speech. */
+export const locale = () => LANGS[lang].locale;
+/** '' on English addresses, '/es' on Spanish ones. */
+export const addressPrefix = () => (HASH ? '' : langPrefix(lang));
 
 export function setLang(next) {
   if (!LANGS[next] || next === lang) return;
-  try { localStorage.setItem(KEY, next); } catch { /* storage blocked: the choice lasts until reload */ }
-  location.reload();
+  try { localStorage.setItem(KEY, next); } catch { /* storage blocked: the address still carries the language */ }
+  if (HASH) location.reload();
+  else location.assign(`${langPrefix(next)}${stripLang(location.pathname)}${location.search}`);
 }
 
 /** Translate, then fill {name} placeholders. */
 export function t(text, vars) {
-  let out = DICTS[lang]?.[text] ?? text;
+  let out = STRINGS[text] ?? text;
   if (vars) out = out.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
   return out;
 }
 
-/* Plural forms: English one/many; Russian one/few/many (1 ответ, 2 ответа, 5 ответов). */
-const PLURALS = {
-  en: {
-    answer: ['answer', 'answers'], number: ['number', 'numbers'], digit: ['digit', 'digits'],
-    task: ['task', 'tasks'], problem: ['problem', 'problems'], minute: ['minute', 'minutes'],
-  },
-  ru: {
-    answer: ['ответ', 'ответа', 'ответов'], number: ['число', 'числа', 'чисел'], digit: ['цифра', 'цифры', 'цифр'],
-    task: ['задача', 'задачи', 'задач'], problem: ['пример', 'примера', 'примеров'], minute: ['минута', 'минуты', 'минут'],
-  },
-};
+/* Plural forms follow each language's own rules (Intl.PluralRules): English one/other,
+   Russian one/few/many (1 ответ, 2 ответа, 5 ответов), Japanese and Chinese one form. */
+const pluralRules = new Intl.PluralRules(locale());
 export function word(n, key) {
-  const forms = PLURALS[lang]?.[key] || PLURALS.en[key] || [key, key];
-  if (lang === 'ru') {
-    const a = Math.abs(n) % 100;
-    const b = a % 10;
-    if (a > 10 && a < 20) return forms[2];
-    if (b === 1) return forms[0];
-    if (b >= 2 && b <= 4) return forms[1];
-    return forms[2];
-  }
-  return n === 1 ? forms[0] : forms[1];
+  const forms = PLURALS[key] || EN_PLURALS[key];
+  if (!forms) return key;
+  return forms[pluralRules.select(Number(n))] ?? forms.other ?? forms.many ?? Object.values(forms)[0];
 }
-/** "3 answers", "3 ответа". */
-export const tn = (n, key) => `${n} ${word(n, key)}`;
+/** What goes between a number and its word or unit: a space, none in Japanese and Chinese. */
+export const gap = () => LANGS[lang].gap ?? ' ';
+/** "3 answers", "3 ответа", "3問". */
+export const tn = (n, key) => `${n}${gap()}${word(n, key)}`;
 
-/** Thousands separator: comma in English, a no-break space in Russian. */
-export const groupSep = () => (lang === 'ru' ? ' ' : ',');
+/* Separators as the language writes them: 1,234.5 in English, 1 234,5 in Russian, 1.234,5 in Spanish. */
+const numParts = new Intl.NumberFormat(locale()).formatToParts(1234567.5);
+const GROUP = numParts.find(p => p.type === 'group')?.value ?? ',';
+const DECIMAL = numParts.find(p => p.type === 'decimal')?.value ?? '.';
+/** Thousands separator. */
+export const groupSep = () => GROUP;
+/** Decimal mark. */
+export const decimalSep = () => DECIMAL;
 
 /** Weekday name for JS weekday number (0 = Sunday). */
 export function weekdayName(wd, style = 'long') {
   const d = new Date(Date.UTC(2023, 0, 1 + wd)); // 1 Jan 2023 was a Sunday
   const s = new Intl.DateTimeFormat(locale(), { weekday: style, timeZone: 'UTC' }).format(d);
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  return s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1);
 }
 /** A date in words in the interface language, e.g. "8 Dec 1721" / "8 дек. 1721 г.". */
 export function dateWords(y, m, d) {

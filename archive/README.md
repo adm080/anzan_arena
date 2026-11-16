@@ -12,7 +12,8 @@ is `../site/`. Nothing in this folder is published (Cloudflare only serves `site
 | v5 | Flash screens follow light/dark; colours Auto and Paper. | https://claude.ai/artifact/46JiMSuMYfHb7YwPVZE76b |
 | v6 | Test: Flash Anzan on grid lines (colour Grid); redrawn square-root sign. | https://claude.ai/artifact/3R1Z97X7Nf1EB4fcfznWkP |
 | v7 | Flash defaults 1 digit × 10 at 0.8 s; layout setting for × and ÷; first web release (favicon, link preview, headers). | https://claude.ai/artifact/UWZWqFFMdMUFQXb4WNYnNM |
-| v8 | Current version, in `../site/`: a real address per page, page texts, About, Privacy, footer, sitemap. | https://claude.ai/artifact/Ry7J7AxnmPpqGbGP81kAJV |
+| v8 | A real address per page, page texts, About, Privacy, footer, sitemap. | https://claude.ai/artifact/Ry7J7AxnmPpqGbGP81kAJV |
+| v9 | Current version, in `../site/`: 7 more languages (Spanish, Portuguese, Turkish, Indonesian, Vietnamese, Japanese, Chinese), each with its own addresses (`/es/flash-anzan`). | https://claude.ai/artifact/SnkuMkUFknb4ghZJxn8qRi |
 
 Each folder also holds that version's `PLAN.md` (the project log as it was then).
 

@@ -19,6 +19,7 @@ The **latest** link always shows the newest version. Each version also has a
 | v6 (test) | 5 Nov 2026 | From comments on v5: test version where Flash Anzan uses graph-paper grid lines like the World Cup cards (card picture, home hero, preview, full-screen run; new Colour "Grid", the default for now). Square-root sign redrawn so the tick joins the bar over the number. | https://claude.ai/artifact/3R1Z97X7Nf1EB4fcfznWkP |
 | v7 | 5 Nov 2026 | Flash Anzan defaults: 1 digit, 10 numbers, 0.8 s, series of 5. Multiplication and Exact division get a Layout setting (one above another, the default as on the World Cup sheet, or one row). Lines under the numbers on the World Cup cards (and in tasks) are blue like the root sign. Light mode on a first visit. | https://claude.ai/artifact/UWZWqFFMdMUFQXb4WNYnNM |
 | v8 | 5 Nov 2026 | Real pages for search engines: every event, About and Privacy has its own address (anzanarena.com/flash-anzan, /trading-interview, /about, /privacy) with its own title and description, a short explanation at the bottom of each page, a site footer (About · Privacy · Contact), a not-found page and a sitemap. Old #links still work. All new text in Russian too. | https://claude.ai/artifact/Ry7J7AxnmPpqGbGP81kAJV |
+| v9 | 16 Nov 2026 | Seven more languages: Spanish, Portuguese (Brazil), Turkish, Indonesian, Vietnamese, Japanese and Simplified Chinese, written to read naturally, with each field's own terms (e.g. 3桁15口 in Japanese). Every language has its own addresses (anzanarena.com/es/flash-anzan, /ja/, …) with translated titles and descriptions and hreflang links, so search engines show people their own language. Russian moved to /ru/ too. | https://claude.ai/artifact/SnkuMkUFknb4ghZJxn8qRi |
 
 Latest artifact: https://claude.ai/artifact/7brWJvFZJDuaQ7FNvppPKd
 Live website: https://anzanarena.com (from https://github.com/adm080/anzan_arena)
@@ -119,6 +120,31 @@ Live website: https://anzanarena.com (from https://github.com/adm080/anzan_arena
     on the live site. **Open on 5 Nov:** Email Routing for hello@anzanarena.com (no MX record yet);
     Google Search Console verification is in DNS, so submit `https://anzanarena.com/sitemap.xml`
     there; release tags v7 and v8 on GitHub.
+18. **16 Nov: v9, more languages** (owner: translate "to reach more audience"; picked Spanish +
+    Portuguese, Japanese + Chinese, and Turkish, Indonesian, Vietnamese; skipped Kazakh, Kyrgyz,
+    Uzbek for now; "make those translations accurate, and sound natural, not like just google
+    page translation"). Each language file (`site/js/lang-<code>.js`) opens with its glossary.
+    Choices: Spanish is neutral (tú) for Spain and Latin America; Portuguese is Brazilian (você);
+    Turkish, Indonesian and Spanish/Portuguese address the reader informally, like learning apps;
+    Chinese is Simplified (zh-Hans; Traditional for Taiwan/Hong Kong could follow). Japanese and
+    Chinese use abacus terms: 桁/口 and 位/笔 for digits and numbers, 読上暗算/見取暗算 and
+    听心算/看心算 for listening and visual anzan; the Japanese footer names 日本フラッシュ暗算協会 (its
+    official name, checked on flash-anzan.com). **Addresses:** English stays at the root, every other
+    language gets `/<code>/…` (Russian included, so old Russian visitors move from `/flash-anzan` to
+    `/ru/flash-anzan`); `tools/build-pages.mjs` writes `site/<code>/` (126 pages + sitemap with
+    hreflang). A visitor on an English address who saved another language, or whose device language is
+    one of ours, moves to that language's address; the language switch keeps the page. Only the
+    language in use is downloaded. Plurals and number separators follow each language (Intl), e.g.
+    0,8 s in Spanish, 0.8秒 in Japanese. Fonts: Vietnamese pages use Be Vietnam Pro (the main fonts
+    lack Vietnamese letters); Chinese pages use Chinese system fonts for headings. Fixed on the way:
+    the flash results line showed an untranslated "d"; the square-root label is now one phrase so
+    Japanese can put the number first; every page now loads css/js/icons by root-based paths
+    (`/css/style.css`), because an English page moved to `/ru/…` asked for `/ru/favicon.svg`;
+    `.gitattributes` keeps LF line endings on Windows. All checks pass (smoke test: 36 checks, run in
+    Edge on the owner's PC because Playwright's Chromium download hung there).
+    v8 is archived in `archive/v8`. **Next for search:** submit the sitemap in Google Search Console
+    and Bing again (it now lists 117 addresses).
+
 ## Events
 
 | Event | Source | Format used |
@@ -160,11 +186,11 @@ sound signals at 5 minutes, 1 minute and 10 seconds left.
   events (World Cup, visual anzan) count the answers in task order when the round ends.
   The old "days in a row" counter is no longer shown.
 - **Light/dark** toggle in the top bar (remembered); default follows the device.
-- **Language** switch in the top bar: English and Russian (Русский). Code uses the English
-  text as the key (`t('Start')`); Russian lives in `js/lang-ru.js`. To add a language: copy
-  that file, translate the values, register it in `js/i18n.js` (LANGS and DICTS). Numbers
-  use a space as thousands separator and a decimal comma in Russian; weekday and month names
-  come from the browser (Intl). The listening voice defaults to the interface language.
+- **Language** switch in the top bar: English and Russian (Русский) in v4; nine languages since
+  v9 (see decision 18 and README "Languages"). Code uses the English text as the key
+  (`t('Start')`); each language lives in `js/lang-<code>.js`, listed in `js/languages.js`.
+  Separators, plurals, weekday and month names come from the browser (Intl). The listening
+  voice defaults to the interface language.
 - **Event page layout:** title and rule chips on top; live preview on the left; main controls
   on the right (Digits, Numbers, Speed as "− value +" with a slider; Subtraction; Mode);
   Start under them; "Advanced settings" below (presets or world records, look, sound,
@@ -226,8 +252,11 @@ sound signals at 5 minutes, 1 minute and 10 seconds left.
 4. Daily challenge built from the date (no server) with a shareable result card.
 5. Leaderboards on Cloudflare Workers (free tier).
 6. Teacher plan for abacus schools (class codes, homework, progress).
-7. More languages (Russian is done in v4; candidates: Kyrgyz, Kazakh, Japanese). Give each
-   language its own addresses (`/ru/flash-anzan`) so search engines list it.
+7. More languages. Done in v9: Russian, Spanish, Portuguese, Turkish, Indonesian, Vietnamese,
+   Japanese, Chinese, each at its own addresses. Candidates next: Kazakh, Kyrgyz, Uzbek (offered
+   16 Nov, not picked yet), Traditional Chinese, Korean, German, Hindi; Arabic and Persian need
+   right-to-left layout first. A native speaker's read-through of each language is worth asking
+   abacus teachers for.
 8. Interview page: an "80 questions in 8 minutes" test mode; later a paid tier (decision 16).
 
 ## Things to keep in mind
