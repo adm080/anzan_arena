@@ -2,6 +2,7 @@
 // and the controls beside it, Advanced settings, results chart.
 import { GROUPS, DISCIPLINES, byId, SAMPLE } from './disciplines.js';
 import { worldCup, stationsHTML, ROUNDS } from './worldcup.js';
+import { tugScene } from './tug.js';
 import * as store from './storage.js';
 import * as audio from './audio.js';
 import { flashPresenter, speechPresenter, speechVoices, hasSpeech, sayText, unlockSpeech, FLASH_COLORS, FLASH_FONTS, FLASH_SIZES, applyScheme } from './anzan.js';
@@ -382,14 +383,20 @@ function renderEvent(d) {
   }
   refresh();
 
+  const view = new AbortController();
+  const startButton = app.querySelector('#start');
   const launch = () => {
     if (isPlaying()) return;
     audio.unlock();
     d.prepare?.();
     preview.pause();
-    d.start(s, { onExit: () => { renderStats(d, s, statsEl); preview.resume(); } });
+    d.start(s, { signal: view.signal, onExit: () => {
+      renderStats(d, s, statsEl);
+      preview.resume();
+      startButton.focus({ preventScroll: true });
+    } });
   };
-  app.querySelector('#start').addEventListener('click', launch);
+  startButton.addEventListener('click', launch);
   form.addEventListener('submit', e => { e.preventDefault(); launch(); });
   const onKey = e => {
     if (e.key !== 'Enter' || isPlaying() || e.defaultPrevented) return;
@@ -398,7 +405,7 @@ function renderEvent(d) {
     launch();
   };
   document.addEventListener('keydown', onKey);
-  cleanupView = () => { document.removeEventListener('keydown', onKey); preview.destroy(); };
+  cleanupView = () => { view.abort(); document.removeEventListener('keydown', onKey); preview.destroy(); };
 }
 
 /* ---------- live previews ---------- */
@@ -577,6 +584,51 @@ function mountPreview(d, s, el) {
     halt = clearTimers;
   }
 
+  if (d.preview === 'tug') {
+    // A pretend game: a problem, one player answers first, the rope moves; a win, then a new game.
+    el.innerHTML = `
+      <div class="pv-paper pv-tug">
+        <p class="pv-tug-row"><span class="pv-tug-box p1" id="pv-tug-0"></span><span class="pv-tug-q mono" id="pv-tug-q"></span><span class="pv-tug-box p2" id="pv-tug-1"></span></p>
+        <div class="pv-tug-scene" id="pv-tug-scene"></div>
+      </div>
+      <div class="pv-strip pv-tug-keys"><span class="p1">${icon('stick')}${t('Number row')}</span><span class="p2">${t('Number pad')}${icon('stick')}</span></div>`;
+    const qEl = el.querySelector('#pv-tug-q');
+    const boxes = [0, 1].map(i => el.querySelector(`#pv-tug-${i}`));
+    let steps = Number(s.steps);
+    const scene = tugScene(el.querySelector('#pv-tug-scene'), { steps });
+    let lead = 0;
+    let over = false;
+    let fav = Math.random() < 0.5 ? 0 : 1; // the demo favours one side, so a game ends in good time
+    const fresh = () => { lead = 0; over = false; fav = 1 - fav; scene.reset(steps); scene.play(); };
+    const cycle = () => {
+      const q = d.question(s);
+      qEl.textContent = `${q.a} ${q.sym} ${q.b}`;
+      boxes.forEach(b => { b.textContent = ''; b.classList.remove('is-ok'); });
+      if (REDUCE) return;
+      later(() => {
+        const p = Math.random() < 0.7 ? fav : 1 - fav;
+        boxes[p].textContent = q.ans;
+        boxes[p].classList.add('is-ok');
+        lead += p ? -1 : 1;
+        if (Math.abs(lead) < steps) {
+          scene.pull(p, lead);
+          later(cycle, 1100);
+          return;
+        }
+        over = true;
+        scene.win(p);
+        later(() => { fresh(); cycle(); }, 4200);
+      }, 900 + Math.random() * 800);
+    };
+    start = () => {
+      if (Number(s.steps) !== steps) { steps = Number(s.steps); fresh(); }
+      else if (over) fresh();
+      scene.play();
+      cycle();
+    };
+    halt = () => { clearTimers(); scene.pause(); };
+  }
+
   if (d.preview === 'worldcup') {
     el.innerHTML = `<div class="pv-paper pv-wc" id="pv-wc"></div>${clockStrip()}`;
     const box = el.querySelector('#pv-wc');
@@ -741,6 +793,19 @@ const CTL = {
       el.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = !!s[cb.dataset.op]; cb.closest('.op-row').classList.toggle('is-off', !cb.checked); });
       el.querySelectorAll('.rng').forEach(inp => { if (document.activeElement !== inp) inp.value = s[inp.dataset.k]; });
     };
+    return el;
+  },
+
+  /** Tug of war: the two players' names, in their colours. Saved as typed; nothing else depends on them. */
+  players(f, s, changed, d) {
+    const lid = `l-${d.id}-players`;
+    const el = html(`<div role="group" aria-labelledby="${lid}">${groupLabel(f, lid)}
+      <div class="players">${[1, 2].map(n => `<label class="player p${n}">${icon('stick')}<input type="text" maxlength="16" autocomplete="off" spellcheck="false" data-k="p${n}" placeholder="${t('Player {n}', { n })}" aria-label="${t('Player {n}', { n })}"></label>`).join(`<span class="player-vs">${icon('rope')}</span>`)}</div></div>`);
+    el.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+      s[inp.dataset.k] = inp.value.trim().slice(0, 16);
+      store.saveSettings(d.id, s);
+    }));
+    el._sync = () => el.querySelectorAll('input').forEach(inp => { if (document.activeElement !== inp) inp.value = s[inp.dataset.k]; });
     return el;
   },
 

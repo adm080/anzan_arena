@@ -13,9 +13,12 @@ is `../site/`. Nothing in this folder is published (Cloudflare only serves `site
 | v6 | Test: Flash Anzan on grid lines (colour Grid); redrawn square-root sign. | https://claude.ai/artifact/3R1Z97X7Nf1EB4fcfznWkP |
 | v7 | Flash defaults 1 digit × 10 at 0.8 s; layout setting for × and ÷; first web release (favicon, link preview, headers). | https://claude.ai/artifact/UWZWqFFMdMUFQXb4WNYnNM |
 | v8 | A real address per page, page texts, About, Privacy, footer, sitemap. | https://claude.ai/artifact/Ry7J7AxnmPpqGbGP81kAJV |
-| v9 | Current version, in `../site/`: 7 more languages (Spanish, Portuguese, Turkish, Indonesian, Vietnamese, Japanese, Chinese), each with its own addresses (`/es/flash-anzan`). | https://claude.ai/artifact/SnkuMkUFknb4ghZJxn8qRi |
+| v9 | 7 more languages (Spanish, Portuguese, Turkish, Indonesian, Vietnamese, Japanese, Chinese), each with its own addresses (`/es/flash-anzan`). | https://claude.ai/artifact/SnkuMkUFknb4ghZJxn8qRi |
+| v10 | Local review build in `../site/`. Two players race on the same Interview sprint question and pull a shared rope. | [Review notes](../MULTIPLAYER_REVIEW.md) |
 
-Each folder also holds that version's `PLAN.md` (the project log as it was then).
+[`v10-claude-draft/site/`](v10-claude-draft/site/) preserves the 18 site files Claude added or changed on top of `e9ef309`. These were copied and checked byte for byte before the multiplayer follow-up. The other files in that base commit complete the original draft.
+
+Each numbered release folder also holds that version's `PLAN.md` (the project log as it was then).
 
 ## Look at an old version
 

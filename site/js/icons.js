@@ -34,6 +34,11 @@ const P = {
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',
+  users: '<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 14.5c2.8 0 4.9 1.9 5.3 5"/>',
+  flag: '<path d="M5 21V3.5M5 4h12l-2.5 4.5L17 13H5"/>',
+  rope: '<path d="M2 10.5h20"/><path d="M12 10.5 9.6 19l2.4-1.6 2.4 1.6z" fill="currentColor"/>',
+  stick: '<circle cx="12" cy="5" r="2.6"/><path d="M12 7.6v7.2M12 14.8 8 21M12 14.8l4 6.2M6.5 10.5l5.5 1 5.5-1"/>',
+  backspace: '<path d="M21 5H9l-6 7 6 7h12z"/><path d="m12 9.5 5 5M17 9.5l-5 5"/>',
 };
 
 export function icon(name, cls = '') {

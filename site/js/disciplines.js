@@ -5,6 +5,7 @@
 import { startAnzan, flashPresenter, speechPresenter, unlockSpeech } from './anzan.js';
 import { startSheet } from './sheet.js';
 import { startRapid, listTable } from './rapid.js';
+import { startTug, tugThumbSVG } from './tug.js';
 import {
   makeSequence, randBig, randInt, digitsHTML, fmtBig, parseIntInput, fmtSec, mmss,
   sqrtTask, randomDate, esc,
@@ -14,7 +15,7 @@ import { t, tn, weekdayName, dateWords } from './i18n.js';
 export const GROUPS = [
   { id: 'anzan', title: t('Flash & listen'), icon: 'bolt' },
   { id: 'worldcup', title: t('World Cup'), icon: 'trophy', badge: t('official rules') },
-  { id: 'training', title: t('Interview'), icon: 'stopwatch' },
+  { id: 'training', title: t('Interview & multiplayer'), icon: 'stopwatch' },
 ];
 
 /** Sample numbers used to picture a digit count. */
@@ -425,6 +426,8 @@ const division = {
 
 const OPS = [['add', '+'], ['sub', '−'], ['mul', '×'], ['div', '÷']];
 const opsText = v => OPS.filter(([k]) => v[k]).map(([, c]) => c).join(' ');
+/** The problem settings as one string, to tell results at different settings apart. */
+const opsKey = s => `${OPS.filter(([k]) => s[k]).map(([k]) => k).join('')}/${s.addLo1}-${s.addHi1}+${s.addLo2}-${s.addHi2}/${s.mulLo1}-${s.mulHi1}x${s.mulLo2}-${s.mulHi2}`;
 const rng = (lo, hi) => randInt(Math.min(lo, hi), Math.max(lo, hi));
 
 /** Addition (a + b) from the addition ranges; subtraction is addition in reverse.
@@ -462,7 +465,7 @@ const sprint = {
     { type: 'ops', label: t('Problems'), icon: 'hash' },
     { type: 'seg', key: 'seconds', label: t('Duration'), icon: 'clock', options: [['30', '30 s'], ['60', '60 s'], ['120', '120 s'], ['300', '300 s'], ['600', '600 s']].map(([v, l]) => [v, l.replace('s', t('s'))]) },
   ],
-  key: s => `${OPS.filter(([k]) => s[k]).map(([k]) => k).join('')}/${s.addLo1}-${s.addHi1}+${s.addLo2}-${s.addHi2}/${s.mulLo1}-${s.mulHi1}x${s.mulLo2}-${s.mulHi2}/${s.seconds}`,
+  key: s => `${opsKey(s)}/${s.seconds}`,
   summary: s => `${t('{n} s', { n: s.seconds })} · ${opsText(s)}`,
   ...scoreStats,
   entryText: e => t('Score {s} in {time}', { s: e.score, time: mmss(e.seconds) }),
@@ -488,6 +491,49 @@ const sprint = {
   },
 };
 
-export const DISCIPLINES = [flash, listening, visual, addition, multiplication, roots, calendar, division, sprint];
+/* ---------- tug of war (v10): two players on one screen, the sprint's problems ---------- */
+
+const PROBLEM_KEYS = ['add', 'sub', 'mul', 'div', 'addLo1', 'addHi1', 'addLo2', 'addHi2', 'mulLo1', 'mulHi1', 'mulLo2', 'mulHi2'];
+const problemsOf = v => Object.fromEntries(Object.entries(v).filter(([k]) => PROBLEM_KEYS.includes(k)));
+const limitText = sec => (sec === '0' ? '∞' : mmss(Number(sec)));
+
+const tug = {
+  id: 'tug-of-war',
+  group: 'training',
+  name: t('Tug of war'),
+  tag: `${t('2 players')} · + − × ÷`,
+  tagline: t('One problem, two players. The first right answer pulls the rope.'),
+  rules: [['users', t('2 players')], ['bolt', t('first right answer pulls')], ['flag', t('ribbon to your flag wins')]],
+  thumb: paper(tugThumbSVG()),
+  preview: 'tug',
+  // Steps from the centre to a flag and the time limit are practice defaults ('0' = no limit).
+  defaults: { p1: '', p2: '', steps: '5', seconds: '120', ...problemsOf(sprint.defaults) },
+  presets: sprint.presets.map(p => ({ ...p, values: problemsOf(p.values) })),
+  tile: v => ({
+    big: opsText(v),
+    small: [v.add || v.sub ? `${v.addLo1}–${v.addHi1}` : '', v.mul || v.div ? `${v.mulLo1}–${v.mulHi1} ×` : ''].filter(Boolean).join(' · '),
+  }),
+  fields: [
+    { type: 'players', label: t('Players'), icon: 'users' },
+    { type: 'seg', key: 'steps', label: t('Steps to win'), icon: 'flag', options: ['3', '5', '7', '10'].map(v => [v, v]) },
+    { type: 'seg', key: 'seconds', label: t('Time'), icon: 'clock', options: ['60', '120', '300', '0'].map(v => [v, limitText(v)]) },
+    { type: 'ops', label: t('Problems'), icon: 'hash', advanced: true },
+  ],
+  key: s => `${s.steps}/${s.seconds}/${opsKey(s)}`,
+  summary: s => `${tn(Number(s.steps), 'step')} · ${limitText(s.seconds)} · ${opsText(s)}`,
+  metric: e => e.a + e.b,
+  metricLabel: t('problems solved'),
+  entryText: e => `${e.na} ${e.a} : ${e.b} ${e.nb}`,
+  /** Games won by the left and the right player (games stopped early don't count). */
+  best(list) {
+    const done = list.filter(e => !e.quit);
+    if (!done.length) return null;
+    return { value: `${done.filter(e => e.win === 0).length} : ${done.filter(e => e.win === 1).length}`, label: t('Games won') };
+  },
+  question: s => sprintQuestion(s),
+  start(s, ctx) { startTug(this, s, ctx); },
+};
+
+export const DISCIPLINES = [flash, listening, visual, addition, multiplication, roots, calendar, division, sprint, tug];
 export const WORLD_CUP_EVENTS = { calendar, addition, multiplication, roots };
 export const byId = id => DISCIPLINES.find(d => d.id === id);

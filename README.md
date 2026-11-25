@@ -34,6 +34,13 @@ node tools/build-pages.mjs
 In the browser, `main.js` reads the address and draws the page; links between pages switch
 without reloading. Old links such as `anzanarena.com/#interview-sprint` move to the new address.
 
+## Two-player tug of war
+
+Open `/tug-of-war` to play on one device. The left player uses the keyboard's number row and
+the right player uses its number pad. Each player can also tap or click their on-screen keypad.
+Both see the same Interview sprint problem. The first correct answer pulls the rope one step.
+See [the multiplayer review notes](MULTIPLAYER_REVIEW.md) for the original draft and test cases.
+
 ## Languages (v9)
 
 English, Russian, Spanish, Portuguese (Brazil), Turkish, Indonesian, Vietnamese, Japanese and
@@ -93,7 +100,7 @@ an older version, e.g. `node tests/smoke.cjs archive/v6` (older versions fail ne
 
 ## Earlier versions
 
-`archive/v1` … `archive/v8` hold the complete code of every earlier version, with a table of
+`archive/v1` … `archive/v9` hold the complete code of every earlier version, with a table of
 what changed and how to view or restore one in `archive/README.md`.
 
 ## Artifact preview
@@ -115,6 +122,7 @@ what changed and how to view or restore one in `archive/README.md`.
 - `site/js/anzan.js`: flash and listening runs (frame-timed display, speech)
 - `site/js/sheet.js`: timed written tasks (World Cup events, visual anzan)
 - `site/js/rapid.js`: one-question-at-a-time rounds (calendar, sprint)
+- `site/js/tug.js`: two-player match, keyboard and touch controls, animated figures and rope
 - `site/js/audio.js`: synthesised pick, wood block and beep sounds
 - `site/js/stage.js`: full-screen play layer and countdown
 - `site/js/fx.js`: streak effects (flame badge, sparks, number roll)

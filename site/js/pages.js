@@ -23,7 +23,7 @@ export const PAGES = [
     description: t('Free mental arithmetic practice in contest formats: flash anzan, listening and visual anzan, the Mental Calculation World Cup events, and a timed sprint for trading interviews.'),
     sections: [
       { h: t('Mental arithmetic practice in contest formats'), p: [
-        t('Anzan Arena is free practice for mental arithmetic. Every event follows the format of a real contest: the digit counts, the timing and the scoring.'),
+        t('Practise mental arithmetic for free. Try a contest event, train for a trading interview or challenge a friend to a tug of war.'),
         t('Flash anzan, listening anzan and visual anzan come from abacus (soroban) training. The World Cup events use the rules of the Mental Calculation World Cup, and the interview sprint drills the fast arithmetic tests used in trading-firm interviews.'),
         t('No account is needed. Your settings, results and streak are saved in your browser.'),
       ] },
@@ -171,6 +171,22 @@ export const PAGES = [
     ],
   },
   {
+    id: 'tug-of-war',
+    slug: 'tug-of-war',
+    title: t('Math tug of war for two players'),
+    description: t('Race a friend on one screen. Solve the same mental math problem first to pull the rope one step toward your flag.'),
+    sections: [
+      { h: HOW, p: [
+        t('Both players see the same problem. The first correct answer earns one point and pulls the rope one step. A wrong answer clears only your keypad.'),
+        t('Reach your flag to win. When time runs out, the side with the ribbon wins. A ribbon in the middle means a draw.'),
+        t('Play on one device. Use the number row for the left player and the number pad for the right player. You can also tap or click either on-screen keypad.'),
+      ] },
+      { h: t('Settings'), p: [
+        t('Choose the number of steps to win and an optional time limit. Advanced settings lets you change the operations and number ranges used in Interview sprint.'),
+      ] },
+    ],
+  },
+  {
     id: 'world-cup',
     slug: 'world-cup',
     title: t('Mental Calculation World Cup practice: four events, one score'),
@@ -196,7 +212,7 @@ export const PAGES = [
         t('Anzan Arena is a free website for practising mental arithmetic in the formats of real contests. It is for abacus (soroban) students and their teachers, for mental calculation competitors, and for anyone preparing for a numerical test in a job interview.'),
       ] },
       { h: t('Rules and sources'), p: [
-        t('Each event follows published rules: the 2024 rulebook of the Mental Calculation World Cup, the Memoriad events, abacus contests such as UCMAS and the All Japan Soroban Championship, and the official flash anzan records. Where a setting is only a practice default, the page says so.'),
+        t('The contest events follow published rules from the Mental Calculation World Cup (2024), Memoriad and abacus competitions including UCMAS and the All Japan Soroban Championship. The flash anzan page also lists official records. Each page identifies its practice defaults.'),
       ] },
       { h: t('Practice only'), p: [
         t('Results are for practice and are saved only in your browser. They are not official records. Anzan Arena is independent and is not connected with any contest, organiser or abacus school.'),
@@ -212,10 +228,10 @@ export const PAGES = [
     kind: 'text',
     title: t('Privacy policy'),
     description: t('How Anzan Arena handles your data: no accounts, no cookies of our own, and your settings and results stay in your browser.'),
-    updated: t('Last updated: 5 November 2026'),
+    updated: t('Last updated: 24 November 2026'),
     sections: [
       { h: t('In short'), p: [
-        t('Anzan Arena has no accounts and never asks for your name or email address. Your settings, results and streak stay in your own browser.'),
+        t('You can play without an account. Optional player nicknames, settings, results and streaks stay in your browser.'),
       ] },
       { h: t('What is saved on your device'), p: [
         t('Your settings, results, streak, theme and language are saved in your browser (local storage) so they are there next time. They are not sent to us. To delete them, clear the stored data for this site in your browser settings.'),

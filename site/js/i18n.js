@@ -35,6 +35,7 @@ const EN_PLURALS = {
   answer: { one: 'answer', other: 'answers' }, number: { one: 'number', other: 'numbers' },
   digit: { one: 'digit', other: 'digits' }, task: { one: 'task', other: 'tasks' },
   problem: { one: 'problem', other: 'problems' }, minute: { one: 'minute', other: 'minutes' },
+  step: { one: 'step', other: 'steps' },
 };
 const { STRINGS, PLURALS } = lang === DEFAULT_LANG ? { STRINGS: {}, PLURALS: EN_PLURALS } : await import(`./lang-${lang}.js`);
 

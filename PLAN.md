@@ -20,8 +20,9 @@ The **latest** link always shows the newest version. Each version also has a
 | v7 | 5 Nov 2026 | Flash Anzan defaults: 1 digit, 10 numbers, 0.8 s, series of 5. Multiplication and Exact division get a Layout setting (one above another, the default as on the World Cup sheet, or one row). Lines under the numbers on the World Cup cards (and in tasks) are blue like the root sign. Light mode on a first visit. | https://claude.ai/artifact/UWZWqFFMdMUFQXb4WNYnNM |
 | v8 | 5 Nov 2026 | Real pages for search engines: every event, About and Privacy has its own address (anzanarena.com/flash-anzan, /trading-interview, /about, /privacy) with its own title and description, a short explanation at the bottom of each page, a site footer (About · Privacy · Contact), a not-found page and a sitemap. Old #links still work. All new text in Russian too. | https://claude.ai/artifact/Ry7J7AxnmPpqGbGP81kAJV |
 | v9 | 16 Nov 2026 | Seven more languages: Spanish, Portuguese (Brazil), Turkish, Indonesian, Vietnamese, Japanese and Simplified Chinese, written to read naturally, with each field's own terms (e.g. 3桁15口 in Japanese). Every language has its own addresses (anzanarena.com/es/flash-anzan, /ja/, …) with translated titles and descriptions and hreflang links, so search engines show people their own language. Russian moved to /ru/ too. | https://claude.ai/artifact/SnkuMkUFknb4ghZJxn8qRi |
+| v10 (local review) | 24 Nov 2026 | Tug of war on one device. Both players solve the same arithmetic problem and the first correct answer pulls the rope. | [Review notes and draft snapshot](MULTIPLAYER_REVIEW.md) |
 
-Latest artifact: https://claude.ai/artifact/7brWJvFZJDuaQ7FNvppPKd
+Latest published artifact: https://claude.ai/artifact/7brWJvFZJDuaQ7FNvppPKd
 Live website: https://anzanarena.com (from https://github.com/adm080/anzan_arena)
 
 ## How to pick this up in a new session
@@ -150,6 +151,13 @@ Live website: https://anzanarena.com (from https://github.com/adm080/anzan_arena
     **Open on 16 Nov:** submit `https://anzanarena.com/sitemap.xml` in Google Search Console and Bing
     again so the new addresses get found; release tag v9 on GitHub (owner); a read-through of each
     language by a native-speaking abacus teacher.
+
+19. **24 Nov, local multiplayer review.** The owner requested a shared Interview sprint question,
+    a point and a pull for the first correct answer, and two animated stick figures. The review
+    build continues Claude's same-device draft with number-row, number-pad and touch controls.
+    The default match starts five steps from each flag and has a two-minute timer. Reaching a
+    flag ends the match. At the buzzer the ribbon decides the winner, with a draw at the center.
+    The original draft and the review walkthrough are linked in [the multiplayer handoff](MULTIPLAYER_REVIEW.md).
 
 ## Events
 

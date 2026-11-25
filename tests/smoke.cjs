@@ -6,6 +6,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { playTug } = require('./tug.cjs');
 
 const ROOT = path.resolve(__dirname, '..', process.argv[2] || 'site');
 const SHOTS = path.join(__dirname, 'screenshots');
@@ -52,7 +53,7 @@ server.listen(0, '127.0.0.1', async () => {
   const { PAGES = null, SITE_URL, titleOf } = fs.existsSync(pagesFile) ? await import(require('url').pathToFileURL(pagesFile)) : {};
   const addr = id => { const p = PAGES?.find(x => x.id === id); return p ? BASE + p.slug : `${BASE}#${id}`; };
   const escHtml = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
   const errors = [];
   const watch = page => {
     page.on('pageerror', e => errors.push(e.message));
@@ -71,12 +72,15 @@ server.listen(0, '127.0.0.1', async () => {
 
     // home, first visit
     await page.goto(BASE, { waitUntil: 'networkidle' });
-    check('home: 9 event cards and the World Cup banner', (await page.locator('.card').count()) === 9 && (await page.locator('.wc-banner').count()) === 1);
+    const hasTug = PAGES?.some(p => p.id === 'tug-of-war');
+    const eventCount = hasTug ? 10 : 9;
+    check(`home: ${eventCount} event cards and the World Cup banner`, (await page.locator('.card').count()) === eventCount && (await page.locator('.wc-banner').count()) === 1);
     check('light mode on a first visit, even on a dark device', (await page.evaluate(() => document.documentElement.dataset.theme)) === 'light');
     await page.screenshot({ path: path.join(SHOTS, 'home.png') });
 
     // every event page opens
     const ids = ['flash-anzan', 'listening-anzan', 'visual-anzan', 'mcwc-addition', 'mcwc-multiplication', 'square-roots', 'calendar-dates', 'exact-division', 'interview-sprint', 'world-cup'];
+    if (hasTug) ids.push('tug-of-war');
     let opened = 0;
     for (const id of ids) {
       await page.goto(addr(id));
@@ -163,6 +167,8 @@ server.listen(0, '127.0.0.1', async () => {
     await page.waitForSelector('.summary-big');
     check('sprint: score counts solved problems', (await page.textContent('.summary-big')).trim() === '5');
     await page.click('[data-act="settings"]');
+
+    if (hasTug) await playTug({ browser, base: BASE, shots: SHOTS, watch, check });
 
     // World Cup mode, short: one right answer in each round -> 32.47 points
     await page.goto(addr('world-cup'));
@@ -316,7 +322,7 @@ server.listen(0, '127.0.0.1', async () => {
     let overflow = 0;
     const wide = [];
     for (const lang of LANGS && PAGES ? Object.keys(LANGS) : ['en']) {
-      for (const id of ['home', 'flash-anzan', 'interview-sprint', 'world-cup', 'privacy']) {
+      for (const id of ['home', 'flash-anzan', 'interview-sprint', ...(hasTug ? ['tug-of-war'] : []), 'world-cup', 'privacy']) {
         await phone.goto(LANGS && PAGES ? langAddr(lang, id) : addr(id), { waitUntil: 'networkidle' });
         const o = await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         if (o > 0) wide.push(`${lang}/${id} ${o}px`);

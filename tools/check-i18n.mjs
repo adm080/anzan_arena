@@ -16,7 +16,7 @@ for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.js') && !n.startsWi
     for (const m of block[1].matchAll(/name: '([^']+)'/g)) keys.add(m[1]);
   }
 }
-const PLURAL_WORDS = ['answer', 'number', 'digit', 'task', 'problem', 'minute'];
+const PLURAL_WORDS = ['answer', 'number', 'digit', 'task', 'problem', 'minute', 'step'];
 const holes = s => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 
 let bad = 0;

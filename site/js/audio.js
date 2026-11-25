@@ -96,6 +96,25 @@ const VOICES = {
   bad(c, out, t, v) {
     tone(c, out, t, { type: 'triangle', f0: 240, f1: 200, peak: v * 0.45, attack: 0.006, decay: 0.22 });
   },
+  // Tug of war: the rope pulled one step (a low thump and a quick rising chirp).
+  heave(c, out, t, v) {
+    tone(c, out, t, { f0: 150, f1: 62, peak: v * 0.7, attack: 0.004, decay: 0.17 });
+    tone(c, out, t + 0.03, { type: 'triangle', f0: 620, f1: 1240, peak: v * 0.2, attack: 0.004, decay: 0.1, len: 0.08 });
+  },
+  // Tug of war: the losing player lands in the mud.
+  splat(c, out, t, v) {
+    tone(c, out, t, { f0: 120, f1: 50, peak: v * 0.6, attack: 0.005, decay: 0.24 });
+    const src = c.createBufferSource();
+    src.buffer = noise;
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 900;
+    const g = c.createGain();
+    env(g.gain, t, v * 0.55, 0.002, 0.03);
+    src.connect(lp).connect(g).connect(out);
+    src.start(t);
+    src.stop(t + 0.03);
+  },
 };
 
 export const CUES = { pick: 'Pick', wood: 'Wood block', beep: 'Beep' };
